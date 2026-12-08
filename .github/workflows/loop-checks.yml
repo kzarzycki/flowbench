@@ -1,0 +1,120 @@
+# The template's merge checks, called by the job `loop` in ci.yml (`uses: ./.github/workflows/loop-checks.yml`).
+# `copier update` keeps this file current: change a check in mise.toml, and add a job of the repo's own in ci.yml.
+# Its jobs see ci.yml's event, so `github.event_name`, `github.base_ref` and the PR are the caller's.
+name: Loop checks
+on:
+  workflow_call:
+# Each job names its own permissions, within the ones the caller job grants (ghalint's job_permissions policy).
+permissions: {}
+
+jobs:
+  # The merge checks are the mise task group check:* (all but check:all): the plan lists the
+  # parts this change needs, the matrix runs each as a job named after it, and the aggregate
+  # `check` (`loop / check` once ci.yml's job `loop` calls it) is the one check the default branch's
+  # ruleset requires of them. Add a part in mise.toml, not here.
+  # A draft runs nothing until ready_for_review; a push or a queue entry has no PR, so it always runs.
+  # BASE_REF is the change's base, read by ci:parts and each part: a PR's base branch, a push's
+  # previous commit (github.base_ref is set only on a PR).
+  # A push the merge queue already tested lists no part (ci:parts says how).
+  plan:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to find the merge queue's run of a push's commit
+    outputs:
+      parts: ${{ steps.parts.outputs.parts || '[]' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the base and the merge base, on every event
+          persist-credentials: false
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          install: false # listing the parts needs only mise and python3, which the runner has
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      # A project may add a ci:narrowed task (a mise task, such as one in .mise/conf.d) that prints
+      # narrowed=true to the step output when this run does its own, narrower check in place of the parts.
+      - id: mode
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: |
+          if mise tasks ls --no-header | grep -q '^ci:narrowed '; then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
+      - id: parts
+        if: ${{ steps.mode.outputs.narrowed != 'true' }}
+        env:
+          BASE_REF: ${{ github.base_ref || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run ci:parts
+
+  part:
+    needs: plan
+    if: ${{ needs.plan.outputs.parts != '[]' }}
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    # ponytail: one timeout for every part, the longest's; a per-part limit would be a second definition of the part.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      UV_LOCKED: "1" # a uv sync fails on a stale uv.lock instead of rewriting it
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # mise installs the pinned tools; each part is the same task agents run.
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - run: mise run setup:dev
+      - env:
+          PART: ${{ matrix.part }}
+          BASE_REF: ${{ github.base_ref || github.event.before }}
+        run: mise run "$PART"
+  # The floor of every PR push: lint on the changed files, no tests and no build, whatever gates the rest
+  # (a project that gates only in the merge queue still lints each push). It has no path filter. A draft
+  # runs nothing until ready_for_review; `check:lint` in the parts still lints the whole repo.
+  lint:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UV_LOCKED: "1"
+      LINT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the merge base of the change
+          persist-credentials: false
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - run: mise run setup:dev
+      - run: mise run check:lint
+
+  check:
+    needs: [plan, part]
+    # Always, so the required check reports even when the plan or a part failed or was cancelled.
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to name the failed parts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          install: false # ci:check needs only gh, which the runner has
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          PARTS: ${{ needs.part.result }}
+          PLANNED: ${{ needs.plan.outputs.parts }}
+          GH_TOKEN: ${{ github.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run ci:check
