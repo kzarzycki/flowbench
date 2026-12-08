@@ -5,9 +5,15 @@
 
 # Coding-agent generated/cache state
 apm_modules/
+# agent:intake's patches: the maintainer ports or drops each one.
+.agent-intake/
 fnox.local.toml
-# Local session memory — holds a pid and a write lock, not shared state.
-.memsearch/
+
+# Agents' worktrees
+.worktrees/
+
+# Agents' briefs, reports and repros
+tmp/
 
 # OS / editor
 .DS_Store
@@ -21,6 +27,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.testmondata
 .ruff_cache/
 .mypy_cache/
 dist/

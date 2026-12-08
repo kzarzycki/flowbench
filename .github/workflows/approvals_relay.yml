@@ -1,0 +1,25 @@
+# Carries a PR review to the Approvals workflow. A review runs the PR's
+# own copy of the workflow file, so this one holds no token and no secret and does nothing: its
+# completion starts `approvals.yml` (workflow_run), which runs the default branch's copy with the write token.
+name: Approvals relay
+on:
+  # The verifier's verdict is a review: a new or dismissed one updates the status.
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+# A PR's newer review cancels its older relay run.
+concurrency:
+  group: approvals-relay-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  relay:
+    # Only a review on a PR into the loop's branch: `pull_request_review` takes no
+    # branch filter, so the job checks the PR's base. A release PR between long-lived branches (dev to main) is not the loop's.
+    if: ${{ github.event.pull_request.base.ref == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "relayed to the Approvals workflow"

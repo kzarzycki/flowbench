@@ -1,0 +1,12 @@
+# Ruff's base settings, which `copier update` keeps current. pyproject.toml is the repo's own and reads
+# this file through `extend = ".config/ruff-base.toml"`: a setting there wins over the one here, and a
+# `select` there replaces this one (`extend-select` adds to it). The target version is pyproject.toml's
+# `requires-python`. A path here is relative to this file's folder, so the tests are `../tests`.
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "W", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]  # line length is enforced by the formatter, not the linter
+
+[lint.per-file-ignores]
+"../tests/*" = ["B018"]
