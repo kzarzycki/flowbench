@@ -263,3 +263,9 @@ Cross-session memory for both repos — flowbench (engine) and flowbench-scenari
 - agy stalls a review turn the moment it reaches for the test suite (#151): a reviewer brief has to
   forbid running anything, not just writing. Two gate-2 dispatches died that way before the third
   returned a verdict.
+
+## 2026-12-10 — flowbench#200 project-templates v0.3.1 → v0.21.0-dev.3 (PR #199)
+- Tooling only: lints run as `mise run lint:*` tasks, CI is the template's `loop-checks.yml` (`loop / check`), Renovate replaces Dependabot, CODEOWNERS is dropped. Rendered with `loop: false`, so this directory stays the loop and no `.gatekeeper.yml` exists.
+- `include_example=false` makes `copier update` delete `src/flowbench/__init__.py` and `tests/test_smoke.py` when they still match the old starter byte for byte, `_skip_if_exists` notwithstanding; both restored by hand. A template bug, not ours.
+- `lint:pack-lock` compares the apm pin with the lock's `resolved_ref` literally, so `^0.5.0` fails against `engineering-v0.5.0`: the pin is now the exact tag.
+- Gate 5 skipped: no runner, flow, case or scenario change.
