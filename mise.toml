@@ -2,11 +2,22 @@
 python = "3.13"
 uv = "0.11.29"
 pre-commit = "4.6.0"
+# The lint: tasks' tools; each version lives only here.
+"pipx:pre-commit-hooks" = "6.0.0"
+"pipx:detect-secrets" = "1.5.0"
+"pipx:conventional-pre-commit" = "4.4.0"
+"pipx:copier" = "9.17.0"  # deps:renovate applies template updates with it
+gitleaks = "8.30.1"
+actionlint = "1.7.12"
+zizmor = "1.27.0"
+ghalint = "1.6.0"  # job timeouts and other workflow policies
 
-"github:microsoft/apm" = "0.30.0"
+"github:microsoft/apm" = "0.33.0"
 fnox = "1.30.0"
 
-[tasks.agent-sync]
+
+[tasks."agent:sync"]
+alias = "agent-sync"
 description = "Converge project-owned coding agent configuration."
 usage = '''
 flag "--refresh" help="Resolve available dependency releases before convergence"
@@ -20,7 +31,7 @@ fi
 mode=default
 if [ "${usage_refresh:-false}" = true ]; then mode=refresh; fi
 if [ "${usage_frozen:-false}" = true ]; then mode=frozen; fi
-command -v apm >/dev/null || { echo "error: apm 0.30.0 is required; run 'mise install'" >&2; exit 127; }
+command -v apm >/dev/null || { echo "error: apm 0.33.0 is required; run 'mise install'" >&2; exit 127; }
 command -v python3 >/dev/null || { echo "error: python3 is required; run 'mise install'" >&2; exit 127; }
 command -v fnox >/dev/null || { echo "error: fnox 1.30.0 is required; run 'mise install'" >&2; exit 127; }
 agent_targets="$(python3 -c '
@@ -46,50 +57,422 @@ if [ -z "$agent_targets" ]; then
   echo "error: apm.yml must activate at least one coding agent target" >&2
   exit 2
 fi
+# The deployed skills are committed files anyone may edit: an install would silently revert an
+# edit, so sync refuses until agent:intake has taken each one in.
+mise run --skip-tools agent:intake -- --check
 if [ "$mode" = frozen ]; then
-  frozen_changes="$(git status --porcelain=v1 --untracked-files=all -- \
-    apm.yml apm.lock.yaml .apm AGENTS.md CLAUDE.md \
-    ':(glob)**/AGENTS.md' ':(glob)**/CLAUDE.md' \
-    .agents .claude .codex .github/instructions)"
+  frozen_changes="$(git status --porcelain=v1 --untracked-files=all -- apm.yml apm.lock.yaml .agents .claude .codex)"
   if [ -n "$frozen_changes" ]; then
     echo "error: frozen agent configuration changed:" >&2
     echo "$frozen_changes" >&2
-    echo "run 'mise run agent-sync' and commit the resulting agent configuration" >&2
+    echo "run 'mise run agent:sync' and commit the resulting agent configuration" >&2
     exit 1
   fi
 fi
 case "$mode" in
   default) apm install --target "$agent_targets" ;;
-  refresh) apm update --yes --target "$agent_targets" ;;
+  refresh)
+    apm update --yes --target "$agent_targets"
+    # apm 0.35.0's update can leave out a skill that ships scripts/; an install puts it back.
+    apm install --target "$agent_targets"
+    ;;
   frozen)
-    apm install --frozen --target "$agent_targets"
-    apm audit --ci --no-policy
+    # apm writes no lock for a manifest that installs nothing, and --frozen refuses without one. A plain install
+    # proves there is nothing: the check below refuses the lock or any file it writes.
+    if [ -f apm.lock.yaml ]; then apm install --frozen --target "$agent_targets"; else apm install --target "$agent_targets"; fi
     ;;
 esac
-apm compile --clean
-apm compile --validate
-apm audit --ci --no-policy
+apm prune
+# The audit's drift check replays the install into a scratch dir and diffs it against the working
+# tree. Only frozen mode needs that (a committed tree against the lock); after an install this task
+# just ran, it would compare the install with itself and cost about half the audit.
+if [ "$mode" = frozen ]; then
+  apm audit --ci --no-policy
+else
+  apm audit --ci --no-policy --no-drift
+fi
 # Add native-output validation for every implemented coding agent here.
 if [ -f .mcp.json ]; then python3 -m json.tool .mcp.json >/dev/null; fi
 if [ -f .codex/config.toml ]; then python3 -c 'import tomllib; tomllib.load(open(".codex/config.toml", "rb"))'; fi
 fnox check --all --non-interactive --if-missing error
 if [ "$mode" = frozen ]; then
-  frozen_changes="$(git status --porcelain=v1 --untracked-files=all -- \
-    apm.yml apm.lock.yaml .apm AGENTS.md CLAUDE.md \
-    ':(glob)**/AGENTS.md' ':(glob)**/CLAUDE.md' \
-    .agents .claude .codex .github/instructions)"
+  frozen_changes="$(git status --porcelain=v1 --untracked-files=all -- apm.yml apm.lock.yaml .agents .claude .codex)"
   if [ -n "$frozen_changes" ]; then
     echo "error: frozen agent configuration changed:" >&2
     echo "$frozen_changes" >&2
-    echo "run 'mise run agent-sync' and commit the resulting agent configuration" >&2
+    echo "run 'mise run agent:sync' and commit the resulting agent configuration" >&2
     exit 1
   fi
 fi
+# Every edit was ported or dropped and sync converged: the intake state goes only now, so a failed
+# sync keeps it.
+rm -rf .agent-intake
+"""
+
+[tasks."lint:pack-lock"]
+description = "Fails while apm.yml pins a pack release that apm.lock.yaml, and so the vendored skills, doesn't hold: run mise run agent:sync and commit its output."
+# copier update can raise the pack pin in apm.yml (the floor its files need), and a project that merged that without
+# re-vendoring would run the old pack against the new files. A lint: task, so check:lint runs it: CI's always-on lint
+# job, the local-ci gate and test:affected. It takes no file list and reads the two files only, with no network. No
+# apm.lock.yaml means nothing is vendored yet, which this doesn't judge.
+run = '''
+python3 - <<'PY'
+import re, sys
+from pathlib import Path
+
+if not Path("apm.lock.yaml").is_file():
+    print("lint:pack-lock: no apm.lock.yaml, nothing vendored yet")
+    sys.exit(0)
+# apm.yml's pinned git dependencies: each `- git: <owner>/<repo>[/<path>]` line with the `ref:` under it.
+pins, source = {}, None
+for line in Path("apm.yml").read_text().splitlines():
+    found = re.fullmatch(r"\s*- git:\s*(\S+)\s*", line)
+    held = re.fullmatch(r"\s*ref:\s*(\S+)\s*", line)
+    if found:
+        source = found[1]
+    elif held and source:
+        pins[source], source = held[1], None
+    else:
+        source = None
+# apm.lock.yaml's top-level dependencies: the repo_url, virtual_path and resolved_ref of each `- repo_url:` entry.
+# ponytail: reads the lock's plain YAML lines, as agent:intake does; parse YAML if apm writes another form.
+entries, entry = [], None
+for line in Path("apm.lock.yaml").read_text().splitlines():
+    if line.startswith("- "):
+        entry = {}
+        entries.append(entry)
+        line = "  " + line[2:]
+    elif not line.startswith("  "):
+        entry = None
+    found = re.fullmatch(r"  (repo_url|virtual_path|resolved_ref):\s*'?([^'\s]+)'?\s*", line) if entry is not None else None
+    if found:
+        entry[found[1]] = found[2]
+locked = {"/".join(filter(None, (e.get("repo_url"), e.get("virtual_path")))): e for e in entries if "resolved_ref" in e}
+stale = [f"{source} {ref} (apm.lock.yaml: {locked[source]['resolved_ref'] if source in locked else 'none'})"
+         for source, ref in pins.items() if source not in locked or locked[source]["resolved_ref"] != ref]
+for line in stale:
+    print(f"lint:pack-lock: apm.yml pins {line}", file=sys.stderr)
+if stale:
+    sys.exit("lint:pack-lock: the vendored pack is not the pinned release; run mise run agent:sync and commit its output")
+print(f"lint:pack-lock: apm.lock.yaml holds every pin ({len(pins)})")
+PY
+'''
+
+[tasks."agent:intake"]
+description = "Turns each local edit of a deployed skill file into a patch against the pack's copy, to port into the pack or drop."
+usage = """
+flag "--refresh" help="Take the newer compatible pack first; a patch the release already carries resolves itself"
+flag "--check" help="Exit 1 while a drifted file has no intake or a patch is unresolved; else remove each dropped edit to a file the pack no longer ships (agent:sync runs this)"
+"""
+# A patch is resolved by porting it into the pack and taking that release with --refresh, or by
+# deleting it: the next agent:sync then restores the pack's copy, or removes a file the pack no longer ships.
+run = """
+command -v apm >/dev/null || { echo "error: apm 0.33.0 is required; run 'mise install'" >&2; exit 127; }
+command -v python3 >/dev/null || { echo "error: python3 is required; run 'mise install'" >&2; exit 127; }
+mode=intake
+if [ "${usage_refresh:-false}" = true ]; then mode=refresh; fi
+if [ "${usage_check:-false}" = true ]; then mode=check; fi
+python3 - "$mode" <<'PY'
+import base64
+import contextlib
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+mode = sys.argv[1]
+INTAKE = Path(".agent-intake")
+# Each line is "<sha256 of the edited file>  <path>": the edits intake has taken in.
+LEDGER = INTAKE / "intaken"
+# Per edited file: its bytes ("edit", base64, null for a deleted file), on disk before apm update can
+# overwrite them, and the hash of what the update deployed ("deployed", null until it finished).
+# Its presence means a --refresh did not finish: the next intake puts the edits back.
+SAVED = INTAKE / "saved.json"
+
+
+def fail(message):
+    print(f"agent:intake: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def scalar(text):
+    if text[:1] == "'":
+        return text[1:-1].replace("''", "'")
+    return json.loads(text) if text[:1] == '"' else text
+
+
+# The lock's deployed directories and the sha256 it records for each deployed file.
+# ponytail: reads the lock's plain YAML lines; a hash line in any other form fails, parse YAML if APM writes one.
+def locked():
+    if not Path("apm.lock.yaml").is_file():
+        return set(), {}
+    deployed, hashes, section = set(), {}, None
+    for line in Path("apm.lock.yaml").read_text().splitlines():
+        stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
+        if stripped in ("deployed_files:", "deployed_file_hashes:"):
+            section, depth = stripped[:-1], indent
+        elif section == "deployed_files" and indent >= depth and stripped.startswith("- "):
+            deployed.add(scalar(stripped[2:]))
+        elif section == "deployed_file_hashes" and indent > depth:
+            match = re.fullmatch(r"(.+): sha256:([0-9a-f]{64})", stripped)
+            if match is None:
+                fail(f"apm.lock.yaml: cannot read the deployed file hash line {stripped!r}")
+            hashes[scalar(match.group(1))] = match.group(2)
+        else:
+            section = None
+    # A deployed directory has no hash of its own; a deployed file without one hides its edits.
+    unhashed = sorted(path for path in deployed - hashes.keys() if not any(file.startswith(f"{path}/") for file in hashes))
+    if unhashed:
+        fail(f"apm.lock.yaml records no hash for {', '.join(unhashed)}, so an edit to it cannot be told from the "
+             "pack's copy; a lock apm 0.33.0 writes records one")
+    return deployed - hashes.keys(), hashes
+
+
+# An edit is a deployed file whose bytes no longer match the sha256 apm.lock.yaml records for it. The
+# lock alone settles it: apm audit replays the install from apm.yml, so a ref edited ahead of the lock
+# (every pack minor bump) stops its drift check, and the edits would read as none.
+def drifted():
+    return sorted(path for path, sha in locked()[1].items() if digest(Path(path)) != sha)
+
+
+# The skill root a dropped file may be removed from: one the lock deploys skill directories into
+# (.claude/skills, .agents/skills), the file at least one directory below it, reached through no
+# symlink. A matching hash proves the bytes, not that the path is the pack's.
+def skill_root(path, roots):
+    parts = Path(path).parts
+    if Path(path).is_absolute() or ".." in parts:
+        return None
+    if any(Path(*parts[:end]).is_symlink() for end in range(1, len(parts) + 1)):
+        return None
+    return next((root for root in roots if len(parts) >= len(root.parts) + 2 and parts[:len(root.parts)] == root.parts),
+                None)
+
+
+def content(path):
+    return path.read_bytes() if path.is_file() else None
+
+
+def digest(path):
+    data = content(path)
+    return "absent" if data is None else hashlib.sha256(data).hexdigest()
+
+
+def ledger():
+    lines = LEDGER.read_text().splitlines() if LEDGER.is_file() else []
+    return {path: sha for sha, path in (line.split("  ", 1) for line in lines if line)}
+
+
+def patches():
+    if not INTAKE.is_dir():
+        return []
+    return sorted(patch.relative_to(INTAKE).as_posix().removesuffix(".patch") for patch in INTAKE.rglob("*.patch"))
+
+
+# The drifted files, and each file a patch still holds: a release that removes a file drops it from
+# the lock, so only its patch remembers the edit, against /dev/null, until it is ported or dropped.
+def edited():
+    return sorted(set(drifted()) | set(patches()))
+
+
+def save(entries):
+    INTAKE.mkdir(exist_ok=True)
+    encoded = {path: {**entry, "edit": None if entry["edit"] is None else base64.b64encode(entry["edit"]).decode()}
+               for path, entry in entries.items()}
+    staged = INTAKE / "saved.json.tmp"
+    with staged.open("w") as file:
+        json.dump(encoded, file)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(staged, SAVED)
+
+
+def saved():
+    if not SAVED.is_file():
+        return {}
+    return {path: {**entry, "edit": None if entry["edit"] is None else base64.b64decode(entry["edit"])}
+            for path, entry in json.loads(SAVED.read_text()).items()}
+
+
+def put(target, data):
+    if data is None:
+        target.unlink(missing_ok=True)
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+
+# Puts each saved edit back over the bytes the update deployed, and only over those: a file that
+# differs from them (or whose update never finished) may hold a newer edit, so both versions stay
+# on disk and saved.json stays until each is resolved.
+def recover():
+    entries = saved()
+    conflicts = []
+    for path, entry in entries.items():
+        target, kept = Path(path), INTAKE / f"{path}.saved"
+        if content(target) == entry["edit"]:
+            pass
+        elif entry["deployed"] is not None and digest(target) == entry["deployed"]:
+            put(target, entry["edit"])
+        elif entry.get("kept") and not kept.exists():
+            pass  # its saved copy was deleted: the file as it is now wins
+        else:
+            if not entry.get("kept"):
+                put(kept, entry["edit"] or b"")
+                entry["kept"] = True
+            conflicts.append(path)
+            continue
+        kept.unlink(missing_ok=True)
+    if conflicts:
+        save({path: entries[path] for path in conflicts})
+        for path in conflicts:
+            saved_edit = (f"the interrupted run's edit deletes it ({INTAKE}/{path}.saved marks it): to keep the deletion, "
+                          f"delete both {path} and the marker"
+                          if entries[path]["edit"] is None else f"the interrupted run's edit is {INTAKE}/{path}.saved")
+            print(f"agent:intake: {path} changed after an interrupted --refresh: the file keeps its current bytes; {saved_edit}",
+                  file=sys.stderr)
+        fail("keep one version of each: put the saved edit in place of the file (or port it into the pack first), "
+             "or delete the .saved file to keep the current one; then run 'mise run agent:intake' again")
+    SAVED.unlink(missing_ok=True)
+    return list(entries)
+
+
+# The pack's copy: what an install would deploy, written to a scratch root so the tree keeps its edits.
+@contextlib.contextmanager
+def release():
+    pristine = Path(tempfile.mkdtemp(prefix="agent-intake-"))
+    try:
+        shutil.copy("apm.lock.yaml", pristine)
+        install = subprocess.run(["apm", "install", "--frozen", "--root", str(pristine)], capture_output=True, text=True)
+        if install.returncode != 0:
+            fail(f"could not install the pack's copy:\\n{install.stdout}{install.stderr}"
+                 "a ref in apm.yml edited ahead of apm.lock.yaml takes 'mise run agent:intake -- --refresh'")
+        yield pristine
+    finally:
+        shutil.rmtree(pristine, ignore_errors=True)
+
+
+def write_patches(paths):
+    diffs = {}
+    if paths:
+        with release() as pristine:
+            for path in paths:
+                old, new = pristine / path, Path(path)
+                diff = subprocess.run(
+                    ["diff", "-u", "--label", f"a/{path}", "--label", f"b/{path}",
+                     str(old) if old.is_file() else "/dev/null", str(new) if new.is_file() else "/dev/null"],
+                    capture_output=True,
+                )
+                if diff.returncode not in (0, 1):
+                    fail(f"diff of {path} failed:\\n{diff.stderr.decode()}")
+                if diff.returncode == 1:
+                    diffs[path] = diff.stdout
+    # The old patches go only once every new one is in hand.
+    for path in patches():
+        (INTAKE / f"{path}.patch").unlink()
+    LEDGER.unlink(missing_ok=True)
+    for path, diff in diffs.items():
+        patch = INTAKE / f"{path}.patch"
+        patch.parent.mkdir(parents=True, exist_ok=True)
+        patch.write_bytes(diff)
+    if diffs:
+        LEDGER.write_text("".join(f"{digest(Path(path))}  {path}\\n" for path in diffs))
+    elif not SAVED.exists():
+        shutil.rmtree(INTAKE, ignore_errors=True)
+
+
+def report():
+    remaining = patches()
+    for path in remaining:
+        print(f"{INTAKE}/{path}.patch: port it into the pack, or delete it to drop the edit (the next agent:sync restores the pack's copy, or removes a file the pack no longer ships)")
+    if remaining:
+        sys.exit(1)
+    print("agent:intake: no unresolved patch")
+
+
+if mode == "check":
+    if SAVED.is_file():
+        print(f"agent:sync: {SAVED} holds edits an interrupted 'agent:intake --refresh' saved", file=sys.stderr)
+        fail("run 'mise run agent:intake' to put them back, then port or drop each patch")
+    seen = ledger()
+    unseen = [path for path in drifted() if seen.get(path) != digest(Path(path))]
+    for path in unseen:
+        print(f"agent:sync: {path} differs from the pack's copy; an install would revert it", file=sys.stderr)
+    for path in patches():
+        print(f"agent:sync: {INTAKE}/{path}.patch is unresolved", file=sys.stderr)
+    if unseen or patches():
+        fail("run 'mise run agent:intake', then port or drop each patch")
+    # A dropped edit to a file the pack no longer ships: an install keeps a user-edited file it no
+    # longer deploys, so sync removes it, and only while it holds the bytes intake took in.
+    dropped = [path for path in seen if os.path.lexists(path)]
+    roots = {Path(directory).parent for directory in locked()[0]}
+    owner = {path: skill_root(path, roots) for path in dropped}
+    outside = [path for path in dropped if owner[path] is None]
+    for path in outside:
+        print(f"agent:sync: {path} is in {LEDGER} but is not a file inside a deployed skill directory "
+              "reached without a symlink", file=sys.stderr)
+    if outside:
+        fail(f"sync removes nothing outside the deployed skills: take each such line out of {LEDGER}")
+    if dropped:
+        with release() as pristine:
+            dropped = [path for path in dropped if not (pristine / path).exists()]
+    changed = [path for path in dropped if digest(Path(path)) != seen[path]]
+    for path in changed:
+        print(f"agent:sync: {path} changed after intake took in its dropped edit, and the pack no longer ships it",
+              file=sys.stderr)
+    if changed:
+        fail("run 'mise run agent:intake', then port or drop each patch")
+    for path in dropped:
+        Path(path).unlink()
+        directory = Path(path).parent
+        while directory != owner[path] and not any(directory.iterdir()):
+            directory.rmdir()  # each emptied directory up to the skill root
+            directory = directory.parent
+        print(f"agent:sync: removed {path}: its edit was dropped and the pack no longer ships it")
+    sys.exit(0)
+
+if SAVED.is_file():
+    print(f"agent:intake: put back the edits an interrupted --refresh saved: {', '.join(recover())}")
+edits = edited()
+if mode == "refresh":
+    # The patches are written once, against the release the update takes: the pack's copy of the
+    # locked release cannot be installed once apm.yml's ref is ahead of the lock.
+    if edits:
+        save({path: {"edit": content(Path(path)), "deployed": None} for path in edits})
+    try:
+        updated = subprocess.run(["apm", "update", "--yes"]).returncode == 0
+    except KeyboardInterrupt:
+        updated = False
+    entries = saved()
+    if not updated:
+        # This run's own update wrote the bytes on disk: put each edit back over them.
+        for path, entry in entries.items():
+            put(Path(path), entry["edit"])
+        SAVED.unlink(missing_ok=True)
+        fail("apm update failed; the edits are put back")
+    for path, entry in entries.items():
+        entry["deployed"] = digest(Path(path))
+    if entries:
+        save(entries)
+        recover()
+    write_patches(sorted(set(edited()) | set(entries)))
+    for path in sorted(entries.keys() - set(patches())):
+        print(f"resolved: the release carries the edit to {path}")
+else:
+    write_patches(edits)
+report()
+PY
 """
 
 # Launcher tasks are coding-agent-specific. Add one only when the coding agent
 # has a stable CLI.
-[tasks.agent-claude]
+[tasks."agent:claude"]
+alias = "agent-claude"
 description = "Launch Claude Code with this repository's machine bindings."
 run = """
 command -v fnox >/dev/null || { echo "error: fnox 1.30.0 is required; run 'mise install'" >&2; exit 127; }
@@ -97,7 +480,18 @@ command -v claude >/dev/null || { echo "error: claude is required; install Claud
 fnox exec --non-interactive --if-missing error -- claude
 """
 
-[tasks.agent-codex]
+[tasks."claude-cloud:setup"]
+description = "Incubating, not proven yet: creates or updates your own claude-cloud environment from .claude/claude-cloud-environment.json and pins this checkout to it."
+run = """
+command -v python3 >/dev/null || { echo "error: python3 is required; run 'mise install'" >&2; exit 127; }
+command -v claude >/dev/null || { echo "error: claude is required; install Claude Code and add 'claude' to PATH" >&2; exit 127; }
+script=.agents/skills/orchestrating-agents/scripts/claude_cloud.py
+test -f "$script" || { echo "error: $script is missing; run 'mise run agent:sync' with a pack that ships it" >&2; exit 1; }
+python3 "$script" setup
+"""
+
+[tasks."agent:codex"]
+alias = "agent-codex"
 description = "Launch Codex with this repository's machine bindings."
 run = """
 command -v fnox >/dev/null || { echo "error: fnox 1.30.0 is required; run 'mise install'" >&2; exit 127; }
@@ -105,18 +499,407 @@ command -v codex >/dev/null || { echo "error: codex is required; install Codex a
 fnox exec --non-interactive --if-missing error -- codex
 """
 
+[env]
+# APM hash-tracks every file it deploys, so a fix there is drift that `mise run agent:sync` refuses
+# over: the fixing lint: tasks skip these trees. The secret scanners still read them.
+APM_MANAGED = '^(\.agents|\.claude|\.codex)/'
 
-[tasks.test]
+# The merge checks: every check: task but check:all is a part, and CI runs each as its own
+# job named after it (mise run ci:parts). Add a part here and CI runs it; give it a path
+# filter in .github/check-paths.yml.
+[tasks.check]
+description = "Runs check:lint and check:unit: the fast set to run before every push."
+depends = ["check:lint", "check:unit"]
+
+[tasks."check:all"]
+description = "Runs every check: part: the list CI runs."
+depends = ["check:*"]
+
+[tasks."check:lint"]
+alias = ["lint", "fmt"]
+description = "Runs every lint: task on the whole repo; no pre-commit."
+# One at a time, since two fixers rewriting one file at once lose a fix. The outer mise run
+# already provided the tools.
+run = "mise run --skip-tools --jobs 1 --continue-on-error 'lint:*'"
+
+[tasks."check:secrets"]
+description = "Scans every commit on the branch since its base with gitleaks (the pre-commit hook sees only staged changes)."
+run = '''
+# The branch's base: origin/$BASE_REF (default master); a caller skips the diff while it doesn't exist.
+# CI passes a 40-hex commit instead: on a push the commit before it, in a merge queue the queue's base.
+ref="${BASE_REF:-master}"
+# Length via wc: a brace followed by a hash opens a template comment.
+if [ "$(( $(printf %s "$ref" | wc -c) ))" -eq 40 ] && [ -z "$(printf %s "$ref" | tr -d 0-9a-f)" ]; then base="$ref"; else base="origin/$ref"; fi
+if git rev-parse -q --verify "$base^{commit}" >/dev/null; then range="$base..HEAD"; else range=HEAD; fi
+gitleaks git --log-opts="$range" --redact --no-banner
+'''
+
+# Each lint: task is one linter's one definition: given files (the git hook passes the staged
+# ones) it lints those, given none the whole repo. scripts/files-or-repo picks the files.
+[tasks."lint:eof"]
+description = "Ends each text file with exactly one newline; fixes in place."
+run = 'scripts/files-or-repo --text --skip "${APM_MANAGED:-}" end-of-file-fixer --'
+
+[tasks."lint:whitespace"]
+description = "Strips trailing whitespace; fixes in place."
+run = 'scripts/files-or-repo --text --skip "${APM_MANAGED:-}" trailing-whitespace-fixer --'
+
+[tasks."lint:yaml"]
+description = "Fails on a YAML file that doesn't parse."
+run = 'scripts/files-or-repo --only "\.ya?ml$" check-yaml --'
+
+[tasks."lint:toml"]
+description = "Fails on a TOML file that doesn't parse."
+run = 'scripts/files-or-repo --only "\.toml$" check-toml --'
+
+[tasks."lint:json"]
+description = "Fails on a JSON file that doesn't parse."
+# LINT_JSON_SKIP, an ERE the project sets under [env], drops the paths that carry a .json name but
+# hold no JSON (e.g. chezmoi modify_ scripts), so the project never edits this task.
+run = 'scripts/files-or-repo --only "\.json$" --skip "${LINT_JSON_SKIP:-}" check-json --'
+
+[tasks."lint:merge-conflict"]
+description = "Fails on a leftover conflict marker."
+# --assume-in-merge: outside a merge the hook checks nothing, and CI is never inside one.
+run = 'scripts/files-or-repo --text check-merge-conflict --assume-in-merge --'
+
+[tasks."lint:large-files"]
+description = "Fails on a file over the size limit (1 MiB)."
+# --enforce-all: without it only staged files count, and CI has none.
+run = 'scripts/files-or-repo check-added-large-files --maxkb=1024 --enforce-all --'
+
+[tasks."lint:env"]
+description = "Fails when .env is tracked."
+# A hook's file arguments are ignored: the index holds a staged .env too.
+run = '''
+untracked() { if git ls-files --error-unmatch .env >/dev/null 2>&1; then echo "lint:env: .env is tracked; untrack it with git rm --cached .env (.gitignore lists it)" >&2; return 1; fi; }
+untracked
+'''
+
+[tasks."lint:gitleaks"]
+description = "Scans the given files (or the whole tree) for secrets."
+# gitleaks dir takes one path and reads ignored files too, so the files are copied to a scratch tree.
+run = '''
+scan() {
+  config="$PWD/.gitleaks.toml"
+  tree="$(mktemp -d)"
+  trap 'rm -rf "$tree"' EXIT
+  if [ $# -gt 0 ]; then printf '%s\0' "$@"; else git ls-files -z; fi | tar --null -T - -cf - 2>/dev/null | tar -xf - -C "$tree"
+  cd "$tree"
+  if [ -f "$config" ]; then gitleaks dir . --redact --no-banner --config "$config"; else gitleaks dir . --redact --no-banner; fi
+}
+scan
+'''
+
+[tasks."lint:detect-secrets"]
+description = "Fails on a secret not in the baseline."
+# apm.lock.yaml (resolved SHAs and content hashes) and .copier-answers.yml (the template's ref
+# and source) read as high-entropy strings and are generated, so they can't carry an inline
+# allowlist pragma. lint:gitleaks still scans both.
+run = 'scripts/files-or-repo --text --skip "^(apm\.lock\.yaml|\.copier-answers\.yml)$" detect-secrets-hook --'
+
+[tasks."lint:commit-msg"]
+description = "Fails on a commit message that isn't a Conventional Commit; given none, checks the branch's commits since base."
+run = '''
+# The branch's base: origin/$BASE_REF (default master); a caller skips the diff while it doesn't exist.
+# CI passes a 40-hex commit instead: on a push the commit before it, in a merge queue the queue's base.
+ref="${BASE_REF:-master}"
+# Length via wc: a brace followed by a hash opens a template comment.
+if [ "$(( $(printf %s "$ref" | wc -c) ))" -eq 40 ] && [ -z "$(printf %s "$ref" | tr -d 0-9a-f)" ]; then base="$ref"; else base="origin/$ref"; fi
+messages() {
+  if [ $# -gt 0 ]; then conventional-pre-commit "$@"; return; fi
+  # No base yet (before the first push): the last commit.
+  if git rev-parse -q --verify "$base^{commit}" >/dev/null; then shas="$(git rev-list --no-merges "$base..HEAD")"; else shas="$(git rev-list --no-merges -1 HEAD)"; fi
+  message="$(mktemp)"
+  fail=0
+  for sha in $shas; do
+    git log -1 --format=%B "$sha" >"$message"
+    conventional-pre-commit "$message" >/dev/null || { echo "lint:commit-msg: $(git log -1 --format='%h %s' "$sha") is not a Conventional Commit (type: summary)" >&2; fail=1; }
+  done
+  rm -f "$message"
+  return "$fail"
+}
+messages
+'''
+
+[tasks."lint:actionlint"]
+description = "Checks the GitHub workflows."
+run = 'scripts/files-or-repo --only "^\.github/workflows/[^/]+\.ya?ml$" actionlint --'
+
+[tasks."lint:zizmor"]
+description = "Checks the workflows for security mistakes."
+run = 'scripts/files-or-repo --only "^\.github/(workflows/[^/]+|dependabot)\.ya?ml$" zizmor --'
+
+[tasks."lint:ghalint"]
+description = "Checks the workflows against ghalint's policies, among them a timeout-minutes on every job."
+run = 'scripts/files-or-repo --only "^\.github/workflows/[^/]+\.ya?ml$" ghalint run --'
+
+[tasks."lint:symlinks"]
+description = "Fails on a broken or absolute symlink."
+run = "scripts/check-symlinks.sh"
+
+[tasks."ci:parts"]
+description = "Prints the check: parts this change needs, for CI's matrix."
+# BASE_REF is the change's base, as check:secrets reads it. A part with a key in
+# .github/check-paths.yml runs only when a file changed since the merge base matches its filter;
+# without a usable base (none set, as when run locally, all zeros, or a commit the checkout lacks)
+# every part runs. A push lists no part when a merge_group run of this workflow already passed on its
+# commit: a merge queue lands the commit it tested, so the push would repeat it; any other push, or a
+# failed lookup, goes by the filters. In GitHub Actions it also writes the list to the step's output and summary.
+run = '''
+base=""
+if [ -n "${BASE_REF:-}" ]; then
+# The branch's base: origin/$BASE_REF (default master); a caller skips the diff while it doesn't exist.
+# CI passes a 40-hex commit instead: on a push the commit before it, in a merge queue the queue's base.
+ref="${BASE_REF:-master}"
+# Length via wc: a brace followed by a hash opens a template comment.
+if [ "$(( $(printf %s "$ref" | wc -c) ))" -eq 40 ] && [ -z "$(printf %s "$ref" | tr -d 0-9a-f)" ]; then base="$ref"; else base="origin/$ref"; fi
+fi
+mise tasks ls --json | BASE="$base" python3 -c '
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+
+def tested_by_the_queue():
+    workflow = os.environ.get("GITHUB_WORKFLOW_REF", "").split("@")[0].rsplit("/", 1)[-1]
+    query = "repos/{}/actions/workflows/{}/runs?event=merge_group&status=success&head_sha={}".format(
+        os.environ.get("GITHUB_REPOSITORY"), workflow, os.environ.get("GITHUB_SHA"))
+    try:
+        found = subprocess.run(["gh", "api", query, "--jq", ".total_count"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    # Only a positive count is a found run: null, an error text or a negative number is a failed lookup.
+    count = found.stdout.strip()
+    return found.returncode == 0 and re.fullmatch("[0-9]+", count) is not None and int(count) > 0
+
+
+# A mise monorepo root lists its own tasks as //:<task>, and CI runs them by the bare name.
+names = [t["name"].removeprefix("//:") for t in json.load(sys.stdin)]
+parts = sorted(name for name in names if name.startswith("check:") and name != "check:all")
+paths = Path(".github/check-paths.yml")
+# The project version alone may change in these files: a release bump is no change to test.
+VERSION_FILES = ("pyproject.toml", "uv.lock", "package.json", "package-lock.json")
+GLOB = {"**/": "(?:.*/)?", "/**": "/.*", "**": ".*", "*": "[^/]*"}
+
+
+def git(*args):
+    return os.fsdecode(subprocess.run(["git", *args], capture_output=True, check=True).stdout)
+
+
+def read_filters(text):
+    # ponytail: the YAML subset this file is written in (part keys over block lists of globs, or a
+    # one-line flow list); any other line fails the plan, since a misread filter would skip a part silently.
+    filters, globs = {}, None
+    for number, line in enumerate(text.splitlines(), 1):
+        bare = re.sub(r"(^|\s)#.*", "", line).strip()
+        key = re.fullmatch(r"[\x22\x27]?(check:[\w:-]+)[\x22\x27]?\s*:(?:\s*\[(.*)\])?", bare)
+        item = re.fullmatch(r"-\s+([\x22\x27]?)(.+?)\1", bare)
+        if key and key.group(2) is not None:
+            # An item is one quoted string with no comma, or a plain one that YAML reads as a string (no
+            # leading * alias or & anchor, no brackets or quotes); anything else fails, nested or split lists too.
+            flow = [re.fullmatch(r"\x22([^\x22,]*)\x22|\x27([^\x27,]*)\x27|([^\x22\x27\[\]&*\s][^\x22\x27\[\],]*)", glob.strip())
+                    for glob in key.group(2).split(",") if glob.strip()]
+            if not all(flow):
+                sys.exit(f"{paths}:{number}: a flow list item this reader cannot read: {line}")
+            filters.setdefault(key.group(1), []).extend(next(g for g in glob.groups() if g is not None) for glob in flow)
+            globs = None
+        elif key:
+            globs = filters.setdefault(key.group(1), [])
+        elif item and globs is not None:
+            globs.append(item.group(2))
+        elif bare not in ("", "{}"):
+            sys.exit(f"{paths}:{number}: neither a check: part key nor a glob under one: {line}")
+    return filters
+
+
+def pattern(glob):
+    # ponytail: ** and * only; braces, classes and ? match themselves.
+    return re.compile("".join(GLOB.get(piece, re.escape(piece)) for piece in re.split(r"(\*\*/|/\*\*$|\*\*|\*)", glob)))
+
+
+def matches(path, globs):
+    hit = [glob for glob in globs if pattern(glob.removeprefix("!")).fullmatch(path)]
+    return any(not glob.startswith("!") for glob in hit) and not any(glob.startswith("!") for glob in hit)
+
+
+def without_own_version(name, text):
+    if name in ("pyproject.toml", "uv.lock"):
+        import tomllib  # Python 3.11+; without it the file counts as changed
+        data = tomllib.loads(text)
+    else:
+        data = json.loads(text)
+    if name == "pyproject.toml":
+        data.get("project", {}).pop("version", None)
+    elif name == "uv.lock":
+        for package in data.get("package", []):
+            if {"editable", "virtual"} & set(package.get("source", {})):
+                package.pop("version", None)
+    else:
+        data.pop("version", None)
+        if name == "package-lock.json":
+            data.get("packages", {}).get("", {}).pop("version", None)
+    return data
+
+
+def version_only(path, merge_base):
+    name = path.rsplit("/", 1)[-1]
+    if name not in VERSION_FILES:
+        return False
+    try:  # a file missing on either side or that fails to parse counts as changed
+        old, new = (without_own_version(name, git("show", f"{rev}:{path}")) for rev in (merge_base, "HEAD"))
+        return old == new
+    except Exception:
+        return False
+
+
+filters = read_filters(paths.read_text()) if paths.exists() else {}
+base, changed = os.environ.get("BASE", ""), None
+if not base:
+    print("every part runs: BASE_REF is unset, so there is no base to compare with", file=sys.stderr)
+else:
+    try:
+        merge_base = git("merge-base", base, "HEAD").strip()
+        # --no-renames: a file moved out of a folder counts for that folder too.
+        changed = [path for path in git("diff", "-z", "--no-renames", "--name-only", f"{base}...HEAD").split("\0") if path]
+    except subprocess.CalledProcessError:
+        print(f"every part runs: {base} is not in this checkout or shares no history with HEAD", file=sys.stderr)
+if changed is not None:
+    for path in [path for path in changed if version_only(path, merge_base)]:
+        print(f"{path}: only the project version changed, not counted", file=sys.stderr)
+        changed.remove(path)
+run = [part for part in parts
+       if part not in filters or changed is None or any(matches(path, filters[part]) for path in changed)]
+skipped = [part for part in parts if part not in run]
+queued = os.environ.get("GITHUB_EVENT_NAME") == "push" and tested_by_the_queue()
+if queued:
+    run, skipped = [], []
+print(json.dumps(run))
+if queued:
+    print("skipped every part: a merge_group run of this workflow passed on this commit", file=sys.stderr)
+for part in skipped:
+    print(f"skipped {part}: its filter in {paths} matched no changed file", file=sys.stderr)
+if os.environ.get("GITHUB_OUTPUT"):
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        out.write(f"parts={json.dumps(run)}\n")
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+        if queued:
+            out.write("- every part: skipped, the merge queue tested this commit\n")
+        out.write("".join(f"- `{part}`: runs\n" for part in run))
+        out.write("".join(f"- `{part}`: skipped, its path filter matched no change\n" for part in skipped))
+'
+'''
+
+[tasks."ci:check"]
+description = "CI's aggregate check: fails unless the plan and every part passed, naming each failed part and the command that reruns it."
+# PLAN and PARTS are the plan and matrix jobs' results, PLANNED the plan's parts: none skips the
+# matrix.
+# Locally `mise run check` is only the fast set, so a failed part names its own command.
+run = '''
+if [ "${PLAN:-}" = success ] && [ "${PARTS:-}" = success ]; then echo "every check: part passed"; exit 0; fi
+if [ "${PLAN:-}" = success ] && [ "${PARTS:-}" = skipped ] && [ "${PLANNED:-}" = "[]" ]; then
+  echo "the plan listed no check: part"
+  exit 0
+fi
+echo "::error::plan: ${PLAN:-unknown}, parts: ${PARTS:-unknown}"
+failed="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name')" || failed=""
+# A called job is named `<caller job> / <job>` (`loop / check:unit`): each word is matched on its own.
+for part in $failed; do
+  case "$part" in check:*) echo "::error::$part failed; rerun it with: mise run $part" ;; esac
+done
+exit 1
+'''
+[tasks."deps:renovate"]
+description = "Runs Renovate (renovate.json) on this repo with your gh login: opens or updates its dependency PRs. `-- --branch <name>` instead dry-runs that branch with this checkout's renovate.json and opens nothing. Needs gh logged in with the repo and workflow scopes."
+# Self-hosted with the developer's own token, so it needs no org admin: the PRs are theirs, and a PR
+# a user token opens starts CI. The admin settings are this process's environment. Pass Renovate's
+# own flags after --, such as --dry-run=full.
+run = """
+command -v gh >/dev/null || { echo "error: gh is required; install the GitHub CLI and run 'gh auth login'" >&2; exit 127; }
+token="$(gh auth token 2>/dev/null)" || { echo "deps:renovate: gh is not logged in; run 'gh auth login'" >&2; exit 1; }
+# An OAuth or classic token names its scopes in this header; a token without the header is let through.
+scopes="$(gh api -i user 2>/dev/null | tr -d '\\r' | sed -n 's/^[Xx]-[Oo][Aa]uth-[Ss]copes: //p')"
+if [ -n "$scopes" ]; then
+  for scope in repo workflow; do
+    case ", $scopes," in *", $scope,"*) ;; *) echo "deps:renovate: the gh token lacks the $scope scope; run 'gh auth refresh -s repo,workflow'" >&2; exit 1 ;; esac
+  done
+fi
+base="${XDG_CACHE_HOME:-$HOME/.cache}/renovate"
+export RENOVATE_TOKEN="$token" RENOVATE_PLATFORM=github RENOVATE_ONBOARDING=false RENOVATE_REQUIRE_CONFIG=required \\
+  RENOVATE_REPOSITORIES="$(gh repo view --json nameWithOwner --jq .nameWithOwner)" \\
+  RENOVATE_ALLOW_SCRIPTS=true RENOVATE_ALLOWED_COMMANDS='["^mise run agent:sync -- --refresh$"]' \\
+  RENOVATE_BINARY_SOURCE=global RENOVATE_BASE_DIR="$base" \\
+  RENOVATE_GIT_AUTHOR="$(git config user.name) <$(git config user.email)>" \\
+  MISE_TRUSTED_CONFIG_PATHS="$base${MISE_TRUSTED_CONFIG_PATHS:+:$MISE_TRUSTED_CONFIG_PATHS}"
+# mise appends the task's arguments to the script's last line, so that line calls a function.
+run_renovate() {
+  # Proof for a branch's renovate.json before it lands: Renovate reads this checkout's file as its
+  # config and dry-runs only that branch. Renovate only warns on a config error, so the validator
+  # runs first and its failure is the task's.
+  if [ "${1:-}" = --branch ]; then
+    [ -n "${2:-}" ] || { echo "deps:renovate: --branch needs a branch name" >&2; exit 2; }
+    mise exec node@24.21.0 -- npx --yes --package renovate@44.145.1 -- renovate-config-validator renovate.json || exit
+    export RENOVATE_CONFIG_FILE="$PWD/renovate.json" RENOVATE_BASE_BRANCH_PATTERNS="[\\"$2\\"]" \\
+      RENOVATE_REQUIRE_CONFIG=ignored RENOVATE_DRY_RUN=full
+    shift 2
+  fi
+  exec mise exec node@24.21.0 -- npx --yes renovate@44.145.1 "$@"
+}
+run_renovate "$@"
+"""
+
+[tasks."deps:renovate-weekly"]
+description = "The weekly workflow's step: runs deps:renovate with the RENOVATE_TOKEN secret, or says it is unset and ends green."
+# A PR opened with the workflow's own github.token starts no CI, so the workflow passes a token or
+# App secret instead. Without it nothing is opened and nothing fails.
+run = """
+if [ -z "${RENOVATE_TOKEN:-}" ]; then
+  echo "::notice title=Renovate skipped::The RENOVATE_TOKEN secret is not set, so no dependency PRs are opened. Add a token with contents and pull-requests write as a repo or org secret named RENOVATE_TOKEN; see https://github.com/kzarzycki/project-templates#weekly-run-in-github-actions-agent-layer"
+  exit 0
+fi
+export GH_TOKEN="$RENOVATE_TOKEN"
+git config --global user.name renovate
+git config --global user.email renovate@users.noreply.github.com
+mise run deps:renovate
+"""
+
+
+
+[tasks."lint:ruff"]
+description = "Lints Python with ruff; fixes what it can in place."
+run = 'scripts/files-or-repo --only "\.pyi?$" --skip "${APM_MANAGED:-}" uv run ruff check --fix --exit-non-zero-on-fix --'
+
+[tasks."lint:ruff-format"]
+description = "Formats Python with ruff; fixes in place."
+run = 'scripts/files-or-repo --only "\.pyi?$" --skip "${APM_MANAGED:-}" uv run ruff format --exit-non-zero-on-format --'
+
+[tasks."test:fast"]
+alias = "test"
+description = "Runs the fast tier (the pyproject default selection)."
 run = "uv run pytest"
 
-[tasks.lint]
-run = "uv run ruff check ."
+[tasks."test:unit"]
+description = "Runs every test but the Docker, live and cloud tiers: the fast tier plus slow."
+# ponytail: the template has one tier, so this is test:fast's selection; add `-m` here once a tier is marked.
+run = "uv run pytest"
 
-[tasks.fmt]
-run = "uv run ruff format ."
+[tasks."test:changed"]
+description = "Runs only the tests whose code changed since the last run (pytest-testmon); its first run runs them all."
+run = "uv run pytest --testmon"
 
-[tasks.bootstrap]
-run = "uv sync && pre-commit install --install-hooks"
+[tasks."check:unit"]
+description = "Runs test:unit in a host gate slot (gate-slot) with coverage, then fails on any changed line not covered (diff-cover)."
+run = '''
+scripts/gate-slot mise run --skip-tools test:unit -- --cov --cov-report=xml
+# The branch's base: origin/$BASE_REF (default master); a caller skips the diff while it doesn't exist.
+# CI passes a 40-hex commit instead: on a push the commit before it, in a merge queue the queue's base.
+ref="${BASE_REF:-master}"
+# Length via wc: a brace followed by a hash opens a template comment.
+if [ "$(( $(printf %s "$ref" | wc -c) ))" -eq 40 ] && [ -z "$(printf %s "$ref" | tr -d 0-9a-f)" ]; then base="$ref"; else base="origin/$ref"; fi
+if git rev-parse -q --verify "$base^{commit}" >/dev/null; then uv run diff-cover coverage.xml --compare-branch="$base" --fail-under=100; fi
+'''
 
-[hooks]
-postinstall = "pre-commit install --install-hooks"
+[tasks."setup:dev"]
+alias = "bootstrap"
+description = "Installs the dependencies and the git hooks on a fresh checkout."
+run = "uv sync && pre-commit install --allow-missing-config --install-hooks -t pre-commit -t commit-msg -t pre-push -t post-checkout"
