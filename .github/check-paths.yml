@@ -7,10 +7,5 @@
 # A version-only edit of pyproject.toml, uv.lock, package.json or package-lock.json (the project's
 # own version and nothing else) is no change at all, so a release bump runs only the unfiltered parts.
 #
-# The test filters are everything but prose, so a file nobody listed here still runs the tests.
-
-"check:unit":
-  - "**"
-  - "!**/*.md"
-  - "!docs/**"
-  - "!LICENSE"
+# check:unit has no filter here: the suite reads markdown as test input (case task/simulator/knowledge
+# files, docs/design/case.md, engineering-loop/README.md), so no file is prose-only to it.
