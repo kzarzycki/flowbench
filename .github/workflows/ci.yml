@@ -1,6 +1,8 @@
 name: CI
 on:
   pull_request:
+    # loop-checks.yml skips drafts, so marking a draft ready must start a run on its head.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, master]
 
@@ -12,34 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Ensure .env is not tracked
-        run: |
-          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
-            echo "::error::.env is tracked in git — remove it and add it to .gitignore" >&2
-            exit 1
-          fi
-      - name: pre-commit
-        run: pipx run pre-commit run --all-files --show-diff-on-failure
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.13"
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
-        with:
-          enable-cache: true
-      - run: uv sync --extra dev --extra live
-      - run: uv run pytest --cov --cov-report=xml
-      # Diff coverage gates PRs only. On a push to main, github.base_ref is empty
-      # and origin/main == HEAD, so the diff would be empty and the gate a no-op —
-      # gate the PR, where the base branch is a real, different ref.
-      - name: Diff coverage
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: uv run diff-cover coverage.xml --compare-branch="origin/$BASE_REF" --fail-under=100
+  # The template's merge checks (the plan, one job per check: part, lint and the aggregate check) live in
+  # loop-checks.yml, which `copier update` keeps current; this file is the repo's own and later updates leave it alone.
+  # GitHub names each called job's check `<this job> / <job>`, so a ruleset requires them as `loop / check` and `loop / lint`.
+  # Add the repo's own jobs beside this one.
+  loop:
+    uses: ./.github/workflows/loop-checks.yml
+    permissions:
+      contents: read
+      actions: read # the plan finds the merge queue's run of a push's commit; the check names the failed parts

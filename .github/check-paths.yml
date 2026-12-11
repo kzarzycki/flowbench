@@ -1,0 +1,11 @@
+# Path filters for the check: parts (mise.toml), read by `mise run ci:parts` in CI's plan job.
+# A part listed here runs only when the change touches a file that matches one of its globs and
+# none of its `!` globs; a part not listed runs on every change. `**` matches across folders,
+# `*` within one. check:lint and check:secrets have no filter, so the matrix is never empty and a
+# key pasted into a README is still scanned.
+#
+# A version-only edit of pyproject.toml, uv.lock, package.json or package-lock.json (the project's
+# own version and nothing else) is no change at all, so a release bump runs only the unfiltered parts.
+#
+# check:unit has no filter here: the suite reads markdown as test input (case task/simulator/knowledge
+# files, docs/design/case.md, engineering-loop/README.md), so no file is prose-only to it.

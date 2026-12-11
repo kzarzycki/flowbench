@@ -1,80 +1,117 @@
 # Managed by Copier — edit the template, then `copier update`.
-# Run locally: pre-commit run --all-files   ·   Update pins: pre-commit autoupdate
 default_install_hook_types: [pre-commit, commit-msg, pre-push, post-checkout]
+# A hook runs at the pre-commit stage unless it names its stage.
+default_stages: [pre-commit]
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-      # APM owns these trees and hash-tracks every deployed file. An autofix
-      # here is invisible drift that fails `mise run agent-sync -- --frozen`,
-      # so the rewriting hooks skip them. The secret scanners below still read
-      # them — vendored third-party content is exactly what needs scanning.
-      - id: end-of-file-fixer
-        exclude: &apm_managed '^(\.agents|\.claude|\.codex|\.github/instructions)/|(^|/)AGENTS\.md$|/CLAUDE\.md$'
-      - id: trailing-whitespace
-        exclude: *apm_managed
-      - id: check-yaml
-      - id: check-toml
-      - id: check-json
-        exclude: '\.jsonc$'
-      - id: check-merge-conflict
-      - id: check-added-large-files
-        args: ["--maxkb=1024"]
-
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
-    hooks:
-      # apm.lock.yaml is resolved git SHAs and content hashes, which read as
-      # high-entropy strings. It is generated, so it cannot carry an inline
-      # allowlist pragma. gitleaks below still scans it.
-      - id: detect-secrets
-        exclude: '^apm\.lock\.yaml$'
-
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
-    hooks:
-      - id: gitleaks
-
-  - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
-    hooks:
-      - id: conventional-pre-commit
-        stages: [commit-msg]
-
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
-      - id: actionlint
-
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.27.0
-    hooks:
-      - id: zizmor
-
-  # Reject staged symlinks whose target doesn't resolve.
+  # Each hook runs one mise task on the staged files: the task is the linter's one definition
+  # and picks the files it applies to, and `mise run check:lint` runs every lint: task on the
+  # whole repo without pre-commit. pre-commit only stashes unstaged changes, passes the staged
+  # files and fails the commit when a fixer rewrote one. Every tool's version is in mise.toml.
   - repo: local
     hooks:
-      - id: check-symlinks
-        name: reject dangling symlinks
-        entry: scripts/check-symlinks.sh
-        language: script
+      - id: lint:eof
+        name: lint:eof
+        entry: mise run lint:eof --
+        language: system
+      - id: lint:whitespace
+        name: lint:whitespace
+        entry: mise run lint:whitespace --
+        language: system
+      - id: lint:yaml
+        name: lint:yaml
+        entry: mise run lint:yaml --
+        language: system
+      - id: lint:toml
+        name: lint:toml
+        entry: mise run lint:toml --
+        language: system
+      - id: lint:json
+        name: lint:json
+        entry: mise run lint:json --
+        language: system
+      - id: lint:merge-conflict
+        name: lint:merge-conflict
+        entry: mise run lint:merge-conflict --
+        language: system
+      - id: lint:large-files
+        name: lint:large-files
+        entry: mise run lint:large-files --
+        language: system
+      - id: lint:env
+        name: lint:env
+        entry: mise run lint:env --
+        language: system
+      - id: lint:gitleaks
+        name: lint:gitleaks
+        entry: mise run lint:gitleaks --
+        language: system
+      - id: lint:detect-secrets
+        name: lint:detect-secrets
+        entry: mise run lint:detect-secrets --
+        language: system
+      - id: lint:actionlint
+        name: lint:actionlint
+        entry: mise run lint:actionlint --
+        language: system
+      - id: lint:zizmor
+        name: lint:zizmor
+        entry: mise run lint:zizmor --
+        language: system
+      - id: lint:ghalint
+        name: lint:ghalint
+        entry: mise run lint:ghalint --
+        language: system
+      # pre-commit passes no symlink to a hook unless asked.
+      - id: lint:symlinks
+        name: lint:symlinks
+        entry: mise run lint:symlinks --
+        language: system
         types: [symlink]
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.22
-    hooks:
-      - id: ruff-check
-        args: ["--fix"]
-        exclude: *apm_managed
-      - id: ruff-format
-        exclude: *apm_managed
-  - repo: local
-    hooks:
-      - id: pytest
-        name: pytest (pre-push)
-        entry: uv run --extra dev --extra live pytest -q
+      - id: lint:commit-msg
+        name: lint:commit-msg
+        entry: mise run lint:commit-msg --
+        language: system
+        stages: [commit-msg]
+      # A push runs the changed tests and the branch's secret scan. Slower proofs stay
+      # off the push: a push is reversible.
+      - id: test:changed
+        name: test:changed
+        entry: mise run test:changed
         language: system
         pass_filenames: false
+        always_run: true
         stages: [pre-push]
+      - id: check:secrets
+        name: check:secrets
+        entry: mise run check:secrets
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      # The engineering pack's push guards. unset clears the repo-local git variables so a linked worktree never
+      # leaks GIT_DIR or GIT_INDEX_FILE.
+      - id: push_merge_guard
+        name: push_merge_guard
+        entry: bash -c 'unset $(git rev-parse --local-env-vars); f=.claude/hooks/engineering-hooks/hooks/push_merge_guard.py; [ -f "$f" ] || exit 0; exec python3 "$f" --git-pre-push'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: hold_guard
+        name: hold_guard
+        entry: bash -c 'unset $(git rev-parse --local-env-vars); f=.claude/hooks/engineering-hooks/hooks/hold_guard.py; [ -f "$f" ] || exit 0; exec python3 "$f" --git-pre-push'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: lint:ruff
+        name: lint:ruff
+        entry: mise run lint:ruff --
+        language: system
+      - id: lint:ruff-format
+        name: lint:ruff-format
+        entry: mise run lint:ruff-format --
+        language: system
   - repo: local
     hooks:
       - id: one-worktree-one-branch

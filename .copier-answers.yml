@@ -1,16 +1,21 @@
 # Records the answers used to generate this project.
 # Do not edit by hand — `copier update` rewrites it. Edit the template instead.
-_commit: v0.3.1
-_src_path: /Users/zarz/dev/agents/project-templates
+_commit: v0.21.0-dev.3
+_src_path: gh:kzarzycki/project-templates
 author: Krzysztof Zarzycki
+default_branch: master
 description: Benchmark harness that compares agentic approaches (workflows) on a fixed
     task, all driven through omnigent.
 email: k.zarzycki@gmail.com
+github_repository: kzarzycki/flowbench
 include_agent_layer: true
+include_ci: true
 include_engineering_workflow: true
+include_example: false
 include_fnox: true
 include_mise: true
 license: none
+loop: false
 project_name: flowbench
 project_type: software/python
 python_version: '3.13'

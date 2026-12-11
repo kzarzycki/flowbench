@@ -1,6 +1,6 @@
 lockfile_version: '2'
-generated_at: '2026-09-18T06:01:11.267070+00:00'
-apm_version: 0.30.0
+generated_at: '2026-12-10T20:14:21.964025+00:00'
+apm_version: 0.33.0
 dependencies:
 - repo_url: kzarzycki/agent-skills
   name: engineering
@@ -414,6 +414,1032 @@ dependencies:
   resolved_tag: engineering-v0.5.0
   resolved_at: '2026-09-18T06:01:08+00:00'
 deployments:
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ask-matt
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ask-matt/PHASE-BOUNDARIES.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ask-matt/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:3be220431c40c9a75744fff729349489878db7b04e3885c49c51bf2ac9571985
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/ask-matt/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:5b0fb2d4c404f469ea2ddb3ee4efd3f5d794f6d6ccd8275d33f1e067accd0ec3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/references/binary-analysis.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:1098fe4d5ded949a7539d37620a428f86a82a489e108b21ad86a840288d28d34
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/references/domain-triage.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:847cd7462b40409dc2de494681ccd71499566e6b84bdced30cbd9116bc776689
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/references/supply-chain.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:9ec2bbb489c679646367706388e2f1d2c452154fcb4d889c62751a5e11c026fa
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/references/templates.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:d16b00c81962a7833b8d9883974e62fd0557b5e8be18d3fca97c0242f6d75486
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/audit-third-party-software/scripts/extract_strings_urls.py
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:ea86c2ea8f28a8765c14ccb199ed29468abe457d5ebadb295f63b5d018cb553f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/claude-handoff
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/claude-handoff/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:6738e8b7c7899ea0038fb7a5c859ca1b90c7b1eb40123dcdbe94c51b5b119f12
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/claude-handoff/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/code-review
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/code-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:8798072c9702be498f54384824685eceeb1050eac207663d23d568ac0814f478
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/code-review/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/codebase-design
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/codebase-design/DEEPENING.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/codebase-design/DESIGN-IT-TWICE.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:8e740bf98446dbd4dfdc132ac4346d9a7eedaf93de6a495889171cf7f99f16bd
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/codebase-design/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/codebase-design/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/context-extractor
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/context-extractor/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2211b21d18c1bb482ffd97736acc8ce6f3fb4285823231680c8f88a906e148df
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/context-extractor/references/templates/claude-md-template.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2e9e7edea3128d973dfdbb6e05d88966eaff91f2f5ec40a0356b9081a9d51bc1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/diagnosing-bugs
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/diagnosing-bugs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:77f3cf31bc99b2f49af943222526531fcc9fc41d047626d3640e875e85af3e84
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/diagnosing-bugs/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/domain-modeling
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/domain-modeling/ADR-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/domain-modeling/CONTEXT-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:17ab16ce783e4d2801ee52fd9acdf550cbf44de65ae76797a93943bbedf22a13
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/domain-modeling/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:327a2b50620e2fd70abc6893cd6965e76b20f8d0adb0dc2c8d5eb3845efb643e
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/domain-modeling/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grill-with-docs
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grill-with-docs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grill-with-docs/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grilling
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grilling/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:10ff989e7498b23b5acb49d5048f11dcd906757d2f79c5cdf8a00001381296f2
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/grilling/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/handoff
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/handoff/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:7c62de979fdc7ac32fb5ddb2146156c917f80ee070d30fadc9d40343c4b6ed25
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/handoff/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement-spec
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement-spec/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:f703b5f41df9c2202e19540d203e0d5fc32613572a838a070136cc22e712b129
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement-spec/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:d457ae78ff282b8798380b0c2e393c9798bc2bf5ee7dfe9ca31607714c6cd7d3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/implement/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/improve-codebase-architecture
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/improve-codebase-architecture/HTML-REPORT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/improve-codebase-architecture/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:d1ac25511a936ff4250a48dbcefda363837d6bb9321b3cba73df99fa37270a75
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/improve-codebase-architecture/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/loop-me
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/loop-me/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/loop-me/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/operating-omnigent
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/operating-omnigent/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:4ea7eee201284ef4bea24a9c2c44acfeeabf4b39c198090ab82036800d423634
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/pr
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/pr/CREDITS.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:d316306f029b9dc9552d6aa5e5454bd95550da45c6325dbe41f86fc256f2dd14
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/pr/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:9c36a2793b268578f6a1a1b68b1ff5acfd0e3781a470235b18a8e0e785f26d21
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/pr/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/prototype
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/prototype/LOGIC.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/prototype/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/prototype/UI.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/prototype/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/research
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:985569f15739c713d6784887c3d186d4ef9ac85bec5ad9c068d25bf0739928e4
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/research/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/resolving-merge-conflicts
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/resolving-merge-conflicts/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:9d8114f8ef0b31f535a265fc05c364bd8cf2e2895a830040e06c22acb11f54b0
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/resolving-merge-conflicts/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:a1f4f96838f2ed6282eb28abbbf99029cb8fadce552baf53da90a025b8bffddf
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/retro
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/retro/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/retro/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/setup-engineering-workflow-for-apm
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/setup-engineering-workflow-for-apm/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:ed2ba5b81bc674933d685a76f98b6f29f79ebd1db96358a5a0a02eafef6b8db6
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/setup-engineering-workflow-for-apm/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2a92018418e9e0a683df249cdc1240cb40511fd5d0b9627430e097ac1d00c0e9
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/setup-engineering-workflow-for-apm/templates/issue-tracker-github.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:7fcabd573728879e71711fe548f4f0bb6ec680c899de0ab6fb1909d3255c2f96
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/setup-engineering-workflow-for-apm/templates/project-guidance.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:4760ab89a42a4e37809b9662c4080625ef3fde927a47c0f40312feb145025f85
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/tdd
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/tdd/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:cb01f66bebfaa25fa1f88e6b7e769cd9fd9f35b1120b8563749820738814c927
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/tdd/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/tdd/mocking.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/tdd/tests.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/GLOSSARY-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:9b99859ec28437668130d8f2ce5a342938970f8a1ed4fd38c3eab4f4b5fff210
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/LEARNING-RECORD-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:701fa34b6748aa89e6c960ffb815257f481a7d77fb2900f9028f7edf3fdd6052
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/MISSION-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/RESOURCES-FORMAT.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:a32df9dcdfc0c4fdc1c98e1ed3940c5f56b84c1aa90ff60346f32b8b53915b43
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/teach/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-spec
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-spec/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:1aadd7f708cfc292ec7f663ca0f71968383718c26b91533024c0aaa765ed0d92
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-spec/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-tickets
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-tickets/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:57b21ce8f132a18b79b83dd6149d9a136bc9a30d83f6bdf648eb440cde34019c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/to-tickets/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/triage
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/triage/AGENT-BRIEF.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/triage/OUT-OF-SCOPE.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/triage/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:f09fcabb8dd59c01c63ad4b26859e77d6f8fa380e9783ecfbdbd431dc98c3526
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/triage/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wait-what
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wait-what/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:e3f44e3ccbc0e7b62f20ba70b295fc9c9f4aa3f96c77168faee1c71bacbf4215
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wait-what/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wayfinder
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wayfinder/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:599b351be75e98286739fd31bd7bec11b9d30f5533dae778838a48e7e8ec7c48
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wayfinder/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wizard
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wizard/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wizard/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/wizard/template.sh
+  runtime: null
+  scope: project
+  owners:
+  - kzarzycki/agent-skills/engineering
+  active_owner: kzarzycki/agent-skills/engineering
+  content_hash: sha256:33cbe9dfb1d0e9185b60248a52aabed14bc64785a00cac695e302e739dd6c153
 - kind: project-relative
   target: claude
   value: .claude/skills/ask-matt
@@ -1434,1032 +2460,6 @@ deployments:
 - kind: project-relative
   target: claude
   value: .claude/skills/wizard/template.sh
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:33cbe9dfb1d0e9185b60248a52aabed14bc64785a00cac695e302e739dd6c153
-- kind: project-relative
-  target: codex
-  value: .agents/skills/ask-matt
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/ask-matt/PHASE-BOUNDARIES.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed
-- kind: project-relative
-  target: codex
-  value: .agents/skills/ask-matt/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:3be220431c40c9a75744fff729349489878db7b04e3885c49c51bf2ac9571985
-- kind: project-relative
-  target: codex
-  value: .agents/skills/ask-matt/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:5b0fb2d4c404f469ea2ddb3ee4efd3f5d794f6d6ccd8275d33f1e067accd0ec3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/references/binary-analysis.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:1098fe4d5ded949a7539d37620a428f86a82a489e108b21ad86a840288d28d34
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/references/domain-triage.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:847cd7462b40409dc2de494681ccd71499566e6b84bdced30cbd9116bc776689
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/references/supply-chain.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:9ec2bbb489c679646367706388e2f1d2c452154fcb4d889c62751a5e11c026fa
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/references/templates.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:d16b00c81962a7833b8d9883974e62fd0557b5e8be18d3fca97c0242f6d75486
-- kind: project-relative
-  target: codex
-  value: .agents/skills/audit-third-party-software/scripts/extract_strings_urls.py
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:ea86c2ea8f28a8765c14ccb199ed29468abe457d5ebadb295f63b5d018cb553f
-- kind: project-relative
-  target: codex
-  value: .agents/skills/claude-handoff
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/claude-handoff/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:6738e8b7c7899ea0038fb7a5c859ca1b90c7b1eb40123dcdbe94c51b5b119f12
-- kind: project-relative
-  target: codex
-  value: .agents/skills/claude-handoff/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0
-- kind: project-relative
-  target: codex
-  value: .agents/skills/code-review
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/code-review/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:8798072c9702be498f54384824685eceeb1050eac207663d23d568ac0814f478
-- kind: project-relative
-  target: codex
-  value: .agents/skills/code-review/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352
-- kind: project-relative
-  target: codex
-  value: .agents/skills/codebase-design
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/codebase-design/DEEPENING.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1
-- kind: project-relative
-  target: codex
-  value: .agents/skills/codebase-design/DESIGN-IT-TWICE.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:8e740bf98446dbd4dfdc132ac4346d9a7eedaf93de6a495889171cf7f99f16bd
-- kind: project-relative
-  target: codex
-  value: .agents/skills/codebase-design/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2
-- kind: project-relative
-  target: codex
-  value: .agents/skills/codebase-design/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f
-- kind: project-relative
-  target: codex
-  value: .agents/skills/context-extractor
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/context-extractor/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2211b21d18c1bb482ffd97736acc8ce6f3fb4285823231680c8f88a906e148df
-- kind: project-relative
-  target: codex
-  value: .agents/skills/context-extractor/references/templates/claude-md-template.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2e9e7edea3128d973dfdbb6e05d88966eaff91f2f5ec40a0356b9081a9d51bc1
-- kind: project-relative
-  target: codex
-  value: .agents/skills/diagnosing-bugs
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/diagnosing-bugs/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:77f3cf31bc99b2f49af943222526531fcc9fc41d047626d3640e875e85af3e84
-- kind: project-relative
-  target: codex
-  value: .agents/skills/diagnosing-bugs/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/diagnosing-bugs/scripts/hitl-loop.template.sh
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503
-- kind: project-relative
-  target: codex
-  value: .agents/skills/domain-modeling
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/domain-modeling/ADR-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0
-- kind: project-relative
-  target: codex
-  value: .agents/skills/domain-modeling/CONTEXT-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:17ab16ce783e4d2801ee52fd9acdf550cbf44de65ae76797a93943bbedf22a13
-- kind: project-relative
-  target: codex
-  value: .agents/skills/domain-modeling/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:327a2b50620e2fd70abc6893cd6965e76b20f8d0adb0dc2c8d5eb3845efb643e
-- kind: project-relative
-  target: codex
-  value: .agents/skills/domain-modeling/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grill-with-docs
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grill-with-docs/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grill-with-docs/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grilling
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grilling/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:10ff989e7498b23b5acb49d5048f11dcd906757d2f79c5cdf8a00001381296f2
-- kind: project-relative
-  target: codex
-  value: .agents/skills/grilling/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/handoff
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/handoff/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:7c62de979fdc7ac32fb5ddb2146156c917f80ee070d30fadc9d40343c4b6ed25
-- kind: project-relative
-  target: codex
-  value: .agents/skills/handoff/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement-spec
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement-spec/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:f703b5f41df9c2202e19540d203e0d5fc32613572a838a070136cc22e712b129
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement-spec/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:d457ae78ff282b8798380b0c2e393c9798bc2bf5ee7dfe9ca31607714c6cd7d3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/implement/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc
-- kind: project-relative
-  target: codex
-  value: .agents/skills/improve-codebase-architecture
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/improve-codebase-architecture/HTML-REPORT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528
-- kind: project-relative
-  target: codex
-  value: .agents/skills/improve-codebase-architecture/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:d1ac25511a936ff4250a48dbcefda363837d6bb9321b3cba73df99fa37270a75
-- kind: project-relative
-  target: codex
-  value: .agents/skills/improve-codebase-architecture/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1
-- kind: project-relative
-  target: codex
-  value: .agents/skills/loop-me
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/loop-me/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7
-- kind: project-relative
-  target: codex
-  value: .agents/skills/loop-me/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/operating-omnigent
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/operating-omnigent/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:4ea7eee201284ef4bea24a9c2c44acfeeabf4b39c198090ab82036800d423634
-- kind: project-relative
-  target: codex
-  value: .agents/skills/pr
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/pr/CREDITS.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:d316306f029b9dc9552d6aa5e5454bd95550da45c6325dbe41f86fc256f2dd14
-- kind: project-relative
-  target: codex
-  value: .agents/skills/pr/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:9c36a2793b268578f6a1a1b68b1ff5acfd0e3781a470235b18a8e0e785f26d21
-- kind: project-relative
-  target: codex
-  value: .agents/skills/pr/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad
-- kind: project-relative
-  target: codex
-  value: .agents/skills/prototype
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/prototype/LOGIC.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9
-- kind: project-relative
-  target: codex
-  value: .agents/skills/prototype/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/prototype/UI.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/prototype/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc
-- kind: project-relative
-  target: codex
-  value: .agents/skills/research
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/research/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:985569f15739c713d6784887c3d186d4ef9ac85bec5ad9c068d25bf0739928e4
-- kind: project-relative
-  target: codex
-  value: .agents/skills/research/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d
-- kind: project-relative
-  target: codex
-  value: .agents/skills/resolving-merge-conflicts
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/resolving-merge-conflicts/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:9d8114f8ef0b31f535a265fc05c364bd8cf2e2895a830040e06c22acb11f54b0
-- kind: project-relative
-  target: codex
-  value: .agents/skills/resolving-merge-conflicts/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:a1f4f96838f2ed6282eb28abbbf99029cb8fadce552baf53da90a025b8bffddf
-- kind: project-relative
-  target: codex
-  value: .agents/skills/retro
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/retro/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696
-- kind: project-relative
-  target: codex
-  value: .agents/skills/retro/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c
-- kind: project-relative
-  target: codex
-  value: .agents/skills/setup-engineering-workflow-for-apm
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/setup-engineering-workflow-for-apm/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:ed2ba5b81bc674933d685a76f98b6f29f79ebd1db96358a5a0a02eafef6b8db6
-- kind: project-relative
-  target: codex
-  value: .agents/skills/setup-engineering-workflow-for-apm/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2a92018418e9e0a683df249cdc1240cb40511fd5d0b9627430e097ac1d00c0e9
-- kind: project-relative
-  target: codex
-  value: .agents/skills/setup-engineering-workflow-for-apm/templates/issue-tracker-github.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:7fcabd573728879e71711fe548f4f0bb6ec680c899de0ab6fb1909d3255c2f96
-- kind: project-relative
-  target: codex
-  value: .agents/skills/setup-engineering-workflow-for-apm/templates/project-guidance.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:4760ab89a42a4e37809b9662c4080625ef3fde927a47c0f40312feb145025f85
-- kind: project-relative
-  target: codex
-  value: .agents/skills/tdd
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/tdd/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:cb01f66bebfaa25fa1f88e6b7e769cd9fd9f35b1120b8563749820738814c927
-- kind: project-relative
-  target: codex
-  value: .agents/skills/tdd/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/tdd/mocking.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef
-- kind: project-relative
-  target: codex
-  value: .agents/skills/tdd/tests.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/GLOSSARY-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:9b99859ec28437668130d8f2ce5a342938970f8a1ed4fd38c3eab4f4b5fff210
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/LEARNING-RECORD-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:701fa34b6748aa89e6c960ffb815257f481a7d77fb2900f9028f7edf3fdd6052
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/MISSION-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/RESOURCES-FORMAT.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:a32df9dcdfc0c4fdc1c98e1ed3940c5f56b84c1aa90ff60346f32b8b53915b43
-- kind: project-relative
-  target: codex
-  value: .agents/skills/teach/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-spec
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-spec/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:1aadd7f708cfc292ec7f663ca0f71968383718c26b91533024c0aaa765ed0d92
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-spec/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-tickets
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-tickets/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:57b21ce8f132a18b79b83dd6149d9a136bc9a30d83f6bdf648eb440cde34019c
-- kind: project-relative
-  target: codex
-  value: .agents/skills/to-tickets/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090
-- kind: project-relative
-  target: codex
-  value: .agents/skills/triage
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/triage/AGENT-BRIEF.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f
-- kind: project-relative
-  target: codex
-  value: .agents/skills/triage/OUT-OF-SCOPE.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d
-- kind: project-relative
-  target: codex
-  value: .agents/skills/triage/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:f09fcabb8dd59c01c63ad4b26859e77d6f8fa380e9783ecfbdbd431dc98c3526
-- kind: project-relative
-  target: codex
-  value: .agents/skills/triage/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wait-what
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wait-what/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:e3f44e3ccbc0e7b62f20ba70b295fc9c9f4aa3f96c77168faee1c71bacbf4215
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wait-what/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wayfinder
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wayfinder/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:599b351be75e98286739fd31bd7bec11b9d30f5533dae778838a48e7e8ec7c48
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wayfinder/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wizard
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wizard/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wizard/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - kzarzycki/agent-skills/engineering
-  active_owner: kzarzycki/agent-skills/engineering
-  content_hash: sha256:98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83
-- kind: project-relative
-  target: codex
-  value: .agents/skills/wizard/template.sh
   runtime: null
   scope: project
   owners:
