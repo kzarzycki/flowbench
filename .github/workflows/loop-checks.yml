@@ -83,6 +83,8 @@ jobs:
     if: ${{ github.repository == 'kzarzycki/flowbench' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       UV_LOCKED: "1"
       LINT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
