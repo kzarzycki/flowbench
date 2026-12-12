@@ -11,7 +11,7 @@ targets:
 dependencies:
   apm:
   - git: kzarzycki/agent-skills/engineering
-    ref: engineering-v0.5.0
+    ref: engineering-v0.35.10
   mcp: []
 includes: auto
 scripts: {}
