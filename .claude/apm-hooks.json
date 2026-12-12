@@ -1,0 +1,30 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Bash",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "[ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/heavy_run_guard.py\" ] || echo \"engineering-hooks: hooks/heavy_run_guard.py is missing, so its guard is off\" >&2; [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/heavy_run_guard.py\" ] || exit 0; python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/heavy_run_guard.py\"",
+          "timeout": 10
+        },
+        {
+          "type": "command",
+          "command": "[ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/secret_env_guard.py\" ] || echo \"engineering-hooks: hooks/secret_env_guard.py is missing, so its guard is off\" >&2; [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/secret_env_guard.py\" ] || exit 0; python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/secret_env_guard.py\"",
+          "timeout": 10
+        },
+        {
+          "type": "command",
+          "command": "[ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/push_merge_guard.py\" ] || echo \"engineering-hooks: hooks/push_merge_guard.py is missing, so its guard is off\" >&2; [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/push_merge_guard.py\" ] || exit 0; python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/push_merge_guard.py\"",
+          "timeout": 10
+        },
+        {
+          "type": "command",
+          "command": "[ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/hold_guard.py\" ] || echo \"engineering-hooks: hooks/hold_guard.py is missing, so its guard is off\" >&2; [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/hold_guard.py\" ] || exit 0; python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/engineering-hooks/hooks/hold_guard.py\"",
+          "timeout": 15
+        }
+      ],
+      "_apm_source": "kzarzycki/agent-skills/engineering-hooks"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Sample cos.yml for a setup with a home folder of its own and a tree of project managers.
+# Placeholder values only; it holds just what differs from the pack defaults (scripts/cos_values.py keys).
+# Agent models are loop.yml `agents:` entries (loop_config.py); host capabilities and placement are Omnigent's.
+server: https://agents.example.invalid
+cos_session: session-cos-1
+board: boards/root.md
+registry: boards/leads.registry
+reports_dir: reports
+managers:
+  - scope: [repo-a]
+    registry: repo-a-leads.registry
+    board: projects/repo-a/board.md
+delegation:
+  on: true
+owner_only: [publish-release]
+budget:
+  weekly_limit: 100
+  until: 2030-01-31
+parked: [{item: repo-b-cleanup, until: 2030-01-31}]
+decisions:
+  file: log/decisions.md
+hygiene:
+  repos: [owner-a/repo-a, owner-a/repo-b]
+dashboard:
+  repos: {owner-a/repo-a: repo-a, owner-a/repo-b: repo-b}

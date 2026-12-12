@@ -1,38 +1,27 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: Test-driven development in red-green vertical slices at agreed seams. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 ---
 
 # Test-Driven Development
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+Build in red-green cycles that leave tests worth keeping. Read `GLOSSARY.md`, when it exists, so test names use the project's domain language, and respect the ADRs for the area.
 
-When exploring the codebase, read `CONTEXT.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+## Seams
 
-## What a good test is
+A seam is where a module's interface lives, the place a test observes behaviour through. Before writing any test, list the seams under test, each with a one-line note on what it catches and what it misses, and confirm them with the user; seams already agreed in the spec count. Write no test at an unconfirmed seam: agreeing them up front puts the testing effort on critical paths and complex logic instead of every edge case.
 
-Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+When the shape of the interface is itself in question (how deep the module is, where the seam belongs, what it exposes), consult the `codebase-design` skill for its vocabulary; it is a reference, not a session to run.
 
-See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
+## The loop
 
-## Seams: where tests go
+- One seam, one failing test, then only enough code to pass it. No speculative features or anticipated tests.
+- Slice vertically: each test responds to what the last cycle taught you. Writing all the tests first verifies imagined behaviour and fixes the test structure before you understand the implementation.
+- Refactoring is not part of the loop; it belongs to review (the `code-review` skill).
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
+## Tests worth keeping
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask: "What's the public interface, and which seams should we test?"
-
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
-
-## Anti-patterns
-
-- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
-- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
-
-## Rules of the loop
-
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- Test behaviour through the public interface, so the test survives any refactor that keeps behaviour. A test that breaks on such a refactor is coupled to the implementation: it mocks internal collaborators, tests private methods, or verifies through a side channel, such as querying the database instead of reading back through the interface.
+- Take expected values from an independent source (a known literal, a worked example, the spec), never by recomputing them the way the code does; `expect(add(a, b)).toBe(a + b)` passes by construction.
+- Mock only at system boundaries: external APIs, time and randomness, and a database or filesystem only when no local stand-in exists. Never mock your own modules. At a boundary, inject the dependency, and prefer one function per external operation over a generic fetcher, so each mock returns one shape with no conditional logic.
+- A test of timing logic takes an injected clock (a `now`/`sleep` parameter or a fake clock) and asserts on that clock's time, never on a wall-clock threshold (`elapsed < N`, a `sleep` then a state check): it passes on a fast machine and fails on a loaded one. A real-time wait in a test (a child's exit, a kill) is bounded only by the test run's own timeout, not by an assertion of its own.
