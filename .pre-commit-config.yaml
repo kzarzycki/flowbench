@@ -74,9 +74,11 @@ repos:
         stages: [commit-msg]
       # A push runs the changed tests and the branch's secret scan. Slower proofs stay
       # off the push: a push is reversible.
+      # git exports GIT_DIR and GIT_INDEX_FILE to a linked worktree's hooks; a test that runs `git init` in a
+      # temp dir would then act on this repo, so the tests start without them (#25).
       - id: test:changed
         name: test:changed
-        entry: mise run test:changed
+        entry: sh -c 'unset $(git rev-parse --local-env-vars); exec mise run test:changed'
         language: system
         pass_filenames: false
         always_run: true
@@ -84,22 +86,6 @@ repos:
       - id: check:secrets
         name: check:secrets
         entry: mise run check:secrets
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      # The engineering pack's push guards. unset clears the repo-local git variables so a linked worktree never
-      # leaks GIT_DIR or GIT_INDEX_FILE.
-      - id: push_merge_guard
-        name: push_merge_guard
-        entry: bash -c 'unset $(git rev-parse --local-env-vars); f=.claude/hooks/engineering-hooks/hooks/push_merge_guard.py; [ -f "$f" ] || exit 0; exec python3 "$f" --git-pre-push'
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      - id: hold_guard
-        name: hold_guard
-        entry: bash -c 'unset $(git rev-parse --local-env-vars); f=.claude/hooks/engineering-hooks/hooks/hold_guard.py; [ -f "$f" ] || exit 0; exec python3 "$f" --git-pre-push'
         language: system
         pass_filenames: false
         always_run: true

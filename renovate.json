@@ -11,16 +11,52 @@
     "description": "Routine: refreshes the lock files once a week, so a package pinned only there (a transitive one in uv.lock) updates too.",
     "enabled": true,
     "schedule": ["* 0-5 * * 1"],
-    "automerge": true
+    "automerge": false
   },
   "packageRules": [
     {
-      "description": "Routine: patch and minor updates of tools, libraries and actions, one group a week, landed on the gates.",
+      "description": "Routine: patch and minor updates of the other ecosystems, one group a week; a verifier gates the PR, Renovate never automerges it.",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "groupName": "tools and libraries",
+      "groupName": "other dependencies (non-major)",
       "schedule": ["* 0-5 * * 1"],
       "minimumReleaseAge": "3 days",
-      "automerge": true
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of github-actions, one group a week.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of mise dev tools, one group a week.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchManagers": ["mise"],
+      "groupName": "mise dev tools (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of npm, one group a week.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchManagers": ["npm"],
+      "groupName": "npm (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of python, one group a week.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchManagers": ["pep621", "pip_requirements", "pip_setup", "poetry", "pdm", "pyenv", "uv"],
+      "groupName": "python (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
     },
     {
       "description": "Verify: a major update gets its own draft PR, which an agent reviews before it lands.",
@@ -40,7 +76,10 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "sh -c 'files=$(grep -rIl --exclude-dir=.git --exclude-dir=node_modules \"^<<<<<<< \" .); [ -z \"$files\" ] || { echo \"copier left conflict markers in:\" >&2; echo \"$files\" >&2; exit 1; }'",
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },
@@ -55,7 +94,9 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },
@@ -70,7 +111,9 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },
