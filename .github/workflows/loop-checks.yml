@@ -40,7 +40,7 @@ jobs:
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
-          if mise tasks ls --no-header | grep -q '^ci:narrowed '; then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^ci:narrowed ' < <(mise tasks ls --no-header); then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
       - id: parts
         if: ${{ steps.mode.outputs.narrowed != 'true' }}
         env:
@@ -83,6 +83,8 @@ jobs:
     if: ${{ github.repository == 'kzarzycki/flowbench' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       UV_LOCKED: "1"
       LINT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}

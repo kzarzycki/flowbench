@@ -1,0 +1,108 @@
+name: Loop refs
+
+# A cloud session's proxy lets a VM push a branch but no ref outside `refs/heads/`, and deletes nothing, so it pushes
+# a gate record as `loop-gate/<tree>-<key>` and a loop event as `loop-event/<kind>/<branch>` (or
+# `claude/loop-event/...`). Those orphan commits hold no `.github/workflows/` tree and event commits say `[skip ci]`,
+# so a `push` trigger never fires (#3712). Running on `schedule` and `workflow_dispatch` executes this workflow from
+# the default branch and sweeps all three prefixes into `refs/loop/`, deleting each moved branch with a lease (#2821).
+# Independent-rerun gate records (`LOOP_RERUN`) stay as branches so the activity API can verify their pusher.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: loop-refs-sweep
+  cancel-in-progress: false
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sweep loop-gate/ and loop-event/ branches to refs/loop/ and delete them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+            git init -q "$work"
+            cd "$work"
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+          TAB=$(printf '\t')
+          refs=$(git ls-remote origin 'refs/heads/loop-gate/*' 'refs/heads/loop-event/*' 'refs/heads/claude/loop-event/*')
+          failed=0
+          record_at() {
+            local commit="$1"
+            local at=""
+            if at=$(git show "$commit:event.json" 2>/dev/null | sed -n 's/.*"at"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1) && [ -n "$at" ]; then
+              printf '%s\n' "$at"
+              return 0
+            fi
+            if at=$(git show -s --format=%B "$commit" | sed -n 's/^When:[[:space:]]*//p' | head -n1) && [ -n "$at" ]; then
+              printf '%s\n' "$at"
+              return 0
+            fi
+            return 1
+          }
+          while IFS="$TAB" read -r sha ref; do
+            [ -n "${sha:-}" ] && [ -n "${ref:-}" ] || continue
+            branch="${ref#refs/heads/}"
+            if ! git fetch -q --no-tags --depth=1 origin "$sha"; then
+              echo "failed to fetch $branch ($sha)" >&2
+              failed=1
+              continue
+            fi
+            case "$branch" in
+              loop-gate/*)
+                # preserve independent-rerun records as branches so `rerun_gap` can inspect who pushed them via the activity API
+                if git show -s --format=%B "$sha" | grep -Eq '^Env: \{.*"LOOP_RERUN"[[:space:]]*:'; then
+                  echo "$branch is a rerun record: kept as a branch so independent rerun can inspect its pusher"
+                  continue
+                fi
+                dest="refs/loop/gate/${branch#loop-gate/}"
+                ;;
+              loop-event/*) dest="refs/loop/${branch#loop-event/}" ;;
+              claude/loop-event/*) dest="refs/loop/${branch#claude/loop-event/}" ;;
+              *) continue ;;
+            esac
+            # re-check tip so a newer push is not overwritten by an older commit
+            tip=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+            if [ "$tip" != "$sha" ]; then
+              echo "$branch moved past $sha: left for the next sweep"
+              continue
+            fi
+            # never overwrite a newer ref with a stale fallback branch (#3712)
+            skip_push=0
+            existing=$(git ls-remote origin "$dest" | cut -f1)
+            if [ -n "$existing" ]; then
+              if [ "$existing" = "$sha" ]; then
+                skip_push=1
+              elif git fetch -q --no-tags --depth=1 origin "$existing"; then
+                existing_at=$(record_at "$existing" || true)
+                branch_at=$(record_at "$sha" || true)
+                if [ -n "$existing_at" ] && [ -n "$branch_at" ] && [ ! "$existing_at" \< "$branch_at" ]; then
+                  echo "$dest ($existing_at) is at least as new as $branch ($branch_at): dropping stale branch"
+                  skip_push=1
+                fi
+              fi
+            fi
+            if [ "$skip_push" -eq 0 ]; then
+              # an event is rewritten as a new parentless commit on every beat, so the move replaces what is there
+              if ! git push --force origin "$sha:$dest"; then
+                echo "failed to push $branch ($sha) to $dest" >&2
+                failed=1
+                continue
+              fi
+            fi
+            # a lease, so a push that landed since the check above keeps its branch for the next sweep
+            git push --force-with-lease="refs/heads/$branch:$sha" origin ":refs/heads/$branch" \
+              || echo "$branch was not deleted: it moved on, or is gone"
+          done <<< "$refs"
+          exit "$failed"
