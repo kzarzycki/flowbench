@@ -11,21 +11,95 @@
     "description": "Routine: refreshes the lock files once a week, so a package pinned only there (a transitive one in uv.lock) updates too.",
     "enabled": true,
     "schedule": ["* 0-5 * * 1"],
-    "automerge": true
+    "automerge": false
   },
   "packageRules": [
     {
-      "description": "Routine: patch and minor updates of tools, libraries and actions, one group a week, landed on the gates.",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "groupName": "tools and libraries",
+      "description": "Routine: patch and minor updates of the other ecosystems, one group a week; Renovate automerges it once its checks and the verifier pass (where the project has no verifier gate, it only opens the PR).",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "other dependencies (non-major)",
       "schedule": ["* 0-5 * * 1"],
       "minimumReleaseAge": "3 days",
-      "automerge": true
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of github-actions, one group a week; it automerges once its checks and the verifier pass.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of npm, one group a week; it automerges once its checks and the verifier pass.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["npm"],
+      "groupName": "npm (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
+    },
+    {
+      "description": "Routine: patch and minor updates of python, one group a week; it automerges once its checks and the verifier pass.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["pep621", "pip_requirements", "pip_setup", "poetry", "pdm", "pyenv", "uv"],
+      "groupName": "python (non-major)",
+      "schedule": ["* 0-5 * * 1"],
+      "minimumReleaseAge": "3 days",
+      "automerge": false
     },
     {
       "description": "Verify: a major update gets its own draft PR, which an agent reviews before it lands.",
       "matchUpdateTypes": ["major"],
-      "addLabels": ["verify"],
+      "addLabels": ["verify", "risk:critical"],
+      "draftPR": true,
+      "automerge": false
+    },
+    {
+      "description": "Critical: a 0.x package may break on a minor, so its minor updates are held like a major: a draft PR, no automerge, rated critical.",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "groupName": "0.x minors",
+      "addLabels": ["verify", "risk:critical"],
+      "draftPR": true,
+      "automerge": false
+    },
+    {
+      "description": "Critical: core runtime updates (python, uv, node, mise tools, base images) are never automerged and are rated critical.",
+      "matchManagers": ["mise", "dockerfile", "docker-compose", "pyenv", "nvm", "asdf"],
+      "groupName": "core runtime",
+      "schedule": ["* 0-5 * * 1"],
+      "addLabels": ["verify", "risk:critical"],
+      "draftPR": true,
+      "automerge": false
+    },
+    {
+      "description": "Critical: a base image (Dockerfile FROM, compose, dev container, Kubernetes, Helm) is core runtime wherever it is declared: the docker datasource, not one manager.",
+      "matchDatasources": ["docker"],
+      "groupName": "core runtime",
+      "schedule": ["* 0-5 * * 1"],
+      "addLabels": ["verify", "risk:critical"],
+      "draftPR": true,
+      "automerge": false
+    },
+    {
+      "description": "Critical: python, uv and node themselves, wherever they are pinned, are core runtime too.",
+      "matchPackageNames": ["python", "uv", "node", "nodejs"],
+      "groupName": "core runtime",
+      "schedule": ["* 0-5 * * 1"],
+      "addLabels": ["verify", "risk:critical"],
+      "draftPR": true,
+      "automerge": false
+    },
+    {
+      "description": "Critical: the security-sensitive packages (authentication, cryptography, token handling): this one list is the project's to edit. Their updates are never automerged and are rated critical.",
+      "matchPackageNames": [
+        "cryptography", "pyjwt", "authlib", "passlib", "bcrypt", "argon2-cffi", "oauthlib", "itsdangerous",
+        "jsonwebtoken", "jose", "bcryptjs", "passport", "helmet", "openssl"
+      ],
+      "groupName": "security-sensitive",
+      "addLabels": ["verify", "risk:critical"],
       "draftPR": true,
       "automerge": false
     },
@@ -40,7 +114,10 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "sh -c 'files=$(grep -rIl --exclude-dir=.git --exclude-dir=node_modules \"^<<<<<<< \" .); [ -z \"$files\" ] || { echo \"copier left conflict markers in:\" >&2; echo \"$files\" >&2; exit 1; }'",
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },
@@ -55,7 +132,9 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },
@@ -70,7 +149,9 @@
       "automerge": false,
       "ignoreScripts": false,
       "postUpgradeTasks": {
-        "commands": ["mise run agent:sync -- --refresh"],
+        "commands": [
+          "mise run agent:sync -- --refresh"
+        ],
         "executionMode": "branch"
       }
     },

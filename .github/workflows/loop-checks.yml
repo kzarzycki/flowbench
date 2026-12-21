@@ -35,15 +35,16 @@ jobs:
           install: false # listing the parts needs only mise and python3, which the runner has
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
       # A project may add a ci:narrowed task (a mise task, such as one in .mise/conf.d) that prints
-      # narrowed=true to the step output when this run does its own, narrower check in place of the parts.
+      # narrowed=true to the step output when this run narrows its test part: ci:parts then plans test:affected
+      # in place of check:unit and keeps every other part.
       - id: mode
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
-          if mise tasks ls --no-header | grep -q '^ci:narrowed '; then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^ci:narrowed ' < <(mise tasks ls --no-header); then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
       - id: parts
-        if: ${{ steps.mode.outputs.narrowed != 'true' }}
         env:
+          NARROWED: ${{ steps.mode.outputs.narrowed }}
           BASE_REF: ${{ github.base_ref || github.event.before }}
           GH_TOKEN: ${{ github.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
@@ -58,6 +59,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read # a narrowed PR's test part, test:affected, downloads the default branch's testmon data
     env:
       UV_LOCKED: "1" # a uv sync fails on a stale uv.lock instead of rewriting it
     strategy:
@@ -75,6 +77,7 @@ jobs:
       - env:
           PART: ${{ matrix.part }}
           BASE_REF: ${{ github.base_ref || github.event.before }}
+          GH_TOKEN: ${{ github.token }} # gh lists the testmon data for test:affected
         run: mise run "$PART"
   # The floor of every PR push: lint on the changed files, no tests and no build, whatever gates the rest
   # (a project that gates only in the merge queue still lints each push). It has no path filter. A draft
@@ -83,6 +86,8 @@ jobs:
     if: ${{ github.repository == 'kzarzycki/flowbench' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       UV_LOCKED: "1"
       LINT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
