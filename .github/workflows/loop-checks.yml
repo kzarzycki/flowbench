@@ -15,6 +15,9 @@ jobs:
   # A draft runs nothing until ready_for_review; a push or a queue entry has no PR, so it always runs.
   # BASE_REF is the change's base, read by ci:parts and each part: a PR's base branch, a push's
   # previous commit (github.base_ref is set only on a PR).
+  # PR_TITLE is set only where a squash lands the PR: lint:commit-msg then checks the title, not the branch's commits.
+  # That is a PR into master where .github/rulesets/loop-merge-queue.json makes it squash, and elsewhere a
+  # repository that allows neither merge commits nor rebase merges.
   # A push the merge queue already tested lists no part (ci:parts says how).
   plan:
     if: ${{ github.repository == 'kzarzycki/flowbench' && !github.event.pull_request.draft }}
@@ -32,18 +35,20 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
+          cache: false
           install: false # listing the parts needs only mise and python3, which the runner has
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
       # A project may add a ci:narrowed task (a mise task, such as one in .mise/conf.d) that prints
-      # narrowed=true to the step output when this run does its own, narrower check in place of the parts.
+      # narrowed=true to the step output when this run narrows its test part: ci:parts then plans test:affected
+      # in place of check:unit and keeps every other part.
       - id: mode
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: |
-          if mise tasks ls --no-header | grep -q '^ci:narrowed '; then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^ci:narrowed ' < <(mise tasks ls --no-header); then mise run ci:narrowed; else echo "narrowed=false" >> "$GITHUB_OUTPUT"; fi
       - id: parts
-        if: ${{ steps.mode.outputs.narrowed != 'true' }}
         env:
+          NARROWED: ${{ steps.mode.outputs.narrowed }}
           BASE_REF: ${{ github.base_ref || github.event.before }}
           GH_TOKEN: ${{ github.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
@@ -58,6 +63,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      actions: read # a narrowed PR's test part, test:affected, downloads the default branch's testmon data
     env:
       UV_LOCKED: "1" # a uv sync fails on a stale uv.lock instead of rewriting it
     strategy:
@@ -71,10 +77,15 @@ jobs:
           persist-credentials: false
       # mise installs the pinned tools; each part is the same task agents run.
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      # The hooks' tools, which setup:dev installs: gitleaks and actionlint are built from source, a minute or two uncached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/.cache/pre-commit, key: "pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}" }
       - run: mise run setup:dev
       - env:
           PART: ${{ matrix.part }}
           BASE_REF: ${{ github.base_ref || github.event.before }}
+          PR_TITLE: ${{ ((github.base_ref == 'master' && hashFiles('.github/rulesets/loop-merge-queue.json') != '') || format('{0}{1}', github.event.pull_request.base.repo.allow_merge_commit, github.event.pull_request.base.repo.allow_rebase_merge) == 'falsefalse') && github.event.pull_request.title || '' }}
+          GH_TOKEN: ${{ github.token }} # gh lists the testmon data for test:affected
         run: mise run "$PART"
   # The floor of every PR push: lint on the changed files, no tests and no build, whatever gates the rest
   # (a project that gates only in the merge queue still lints each push). It has no path filter. A draft
@@ -83,6 +94,8 @@ jobs:
     if: ${{ github.repository == 'kzarzycki/flowbench' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       UV_LOCKED: "1"
       LINT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
@@ -92,8 +105,13 @@ jobs:
           fetch-depth: 0 # the merge base of the change
           persist-credentials: false
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      # The hooks' tools, which setup:dev installs: gitleaks and actionlint are built from source, a minute or two uncached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/.cache/pre-commit, key: "pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}" }
       - run: mise run setup:dev
-      - run: mise run check:lint
+      - env:
+          PR_TITLE: ${{ ((github.base_ref == 'master' && hashFiles('.github/rulesets/loop-merge-queue.json') != '') || format('{0}{1}', github.event.pull_request.base.repo.allow_merge_commit, github.event.pull_request.base.repo.allow_rebase_merge) == 'falsefalse') && github.event.pull_request.title || '' }}
+        run: mise run check:lint
 
   check:
     needs: [plan, part]
@@ -110,6 +128,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
+          cache: false
           install: false # ci:check needs only gh, which the runner has
       - env:
           PLAN: ${{ needs.plan.result }}

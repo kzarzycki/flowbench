@@ -1,6 +1,6 @@
 # Records the answers used to generate this project.
 # Do not edit by hand — `copier update` rewrites it. Edit the template instead.
-_commit: v0.21.0-dev.3
+_commit: v0.36.0
 _src_path: gh:kzarzycki/project-templates
 author: Krzysztof Zarzycki
 default_branch: master
@@ -16,6 +16,8 @@ include_fnox: true
 include_mise: true
 license: none
 loop: false
+own_skills: []
 project_name: flowbench
 project_type: software/python
 python_version: '3.13'
+skills: committed
