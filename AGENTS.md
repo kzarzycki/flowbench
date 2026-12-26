@@ -13,7 +13,15 @@ Getting a live run working (omnigent install/topology, readiness check, the key 
 **`docs/onboarding.md`**. Why omnigent is the meta-harness →
 `docs/design/decisions/2026-09-09-omnigent-as-the-meta-harness.md`.
 
+<<<<<<< before updating
 ## Engineering loop
+=======
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Optional scope: `feat(api):`.
+- **Branches:** `feat/<kebab-case>`, `fix/<kebab-case>`.
+- **Before committing:** show the diff and the message. The hooks in `.pre-commit-config.yaml` lint the staged files on commit; `mise run check` runs the lints and the unit tests, `mise run check:all` every check CI runs, and `mise tasks` lists the rest.
+- **Secrets:** never commit `.env`. CI fails if `.env` is tracked. Add false positives to `.gitleaks.toml`.
+- **Decisions:** record architecture decisions as ADRs in `docs/adr/` (start from `docs/adr/0001-record-architecture-decisions.md`).
+>>>>>>> after updating
 
 All changes, in this repo and in `$SCENARIOS`, follow `engineering-loop/README.md`
 (interactive sessions too): claim on the board → spec/plan sized to the change →
@@ -23,6 +31,7 @@ Epics run through `engineering-loop/coordinator.md`. The layer is harness-agnost
 this file is `AGENTS.md`, read by any coding agent; `CLAUDE.md` only imports it.
 Engine PRs here merge BEFORE the paired scenarios PR; the live run validates both.
 
+<<<<<<< before updating
 `$SCENARIOS` is the private scenarios/cases checkout. Where it sits is per-developer,
 so the path is not tracked here — record it in `CLAUDE.local.md` (untracked).
 
@@ -127,3 +136,10 @@ uv run flowbench run scenarios/swe_e2e/cases/todo_app --rescore <id>
 ## Tooling
 
 Python 3.12+, `uv`, `pytest`, `ruff`. Single branch.
+=======
+- `uv sync` — install deps · `uv add <pkg>` — add a dep
+- `uv run pytest` — tests · `uv run ruff check . && uv run ruff format .` — lint + format
+- CI gates **diff coverage**: 100% of changed lines, via `diff-cover` over `pytest --cov`. A `.py` file
+  whose syntax tree is unchanged (a reformat) is left out (`scripts/diff_coverage.py`).
+- Layout: `src/flowbench/`, tests in `tests/`. Python >= 3.13.
+>>>>>>> after updating

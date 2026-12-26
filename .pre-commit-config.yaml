@@ -1,82 +1,107 @@
 # Managed by Copier — edit the template, then `copier update`.
+<<<<<<< before updating
+=======
+# Run on the whole repo: mise run check:lint   ·   Update pins: pre-commit autoupdate
+>>>>>>> after updating
 default_install_hook_types: [pre-commit, commit-msg, pre-push, post-checkout]
 # A hook runs at the pre-commit stage unless it names its stage.
 default_stages: [pre-commit]
 repos:
-  # Each hook runs one mise task on the staged files: the task is the linter's one definition
-  # and picks the files it applies to, and `mise run check:lint` runs every lint: task on the
-  # whole repo without pre-commit. pre-commit only stashes unstaged changes, passes the staged
-  # files and fails the commit when a fixer rewrote one. Every tool's version is in mise.toml.
+  # Linters. pre-commit picks the files and installs each tool; `rev:` is the tool's version, here only.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # APM owns these trees and hash-tracks every deployed file, so an autofix here is drift that
+      # `mise run agent:sync` refuses over: the rewriting hooks skip them. The secret scanners below still
+      # read them, since vendored third-party content is exactly what needs scanning.
+      - id: end-of-file-fixer
+        exclude: &apm_managed '^(\.agents|\.claude|\.codex)/'
+        stages: [pre-commit]  # the hook's own default adds pre-push
+      - id: trailing-whitespace
+        exclude: *apm_managed
+        stages: [pre-commit]
+      - id: check-yaml
+      - id: check-toml
+      # Add here the paths with a .json name that hold no JSON.
+      - id: check-json
+        exclude: '\.jsonc$'
+      # --assume-in-merge: outside a merge the hook checks nothing, and CI is never inside one.
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+      # --enforce-all: without it only staged files count, and CI has none.
+      - id: check-added-large-files
+        args: [--maxkb=1024, --enforce-all]
+        stages: [pre-commit]
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      # apm.lock.yaml (resolved SHAs and content hashes) and .copier-answers.yml (the template's ref and
+      # source) read as high-entropy strings and are generated, so they can't carry an inline allowlist
+      # pragma. gitleaks below still scans both.
+      - id: detect-secrets
+        types: [text]
+        exclude: '^(apm\.lock\.yaml|\.copier-answers\.yml)$'
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      # The hook's own entry scans the staged changes only, so `pre-commit run --all-files` would check nothing in
+      # CI. This one scans the files it is given: the staged ones on a commit, every tracked one with --all-files.
+      - id: gitleaks
+        entry: scripts/gitleaks-files
+        pass_filenames: true
+        require_serial: true
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        files: ^\.github/workflows/[^/]+\.ya?ml$
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.27.0
+    hooks:
+      - id: zizmor
+        files: ^\.github/(workflows/[^/]+|dependabot)\.ya?ml$
+
   - repo: local
     hooks:
-      - id: lint:eof
-        name: lint:eof
-        entry: mise run lint:eof --
+      - id: env-untracked
+        name: .env is not tracked
+        entry: .env is tracked; untrack it with git rm --cached .env (.gitignore lists it)
+        language: fail
+        files: ^\.env$
+      - id: check-symlinks
+        name: reject broken and absolute symlinks
+        entry: scripts/check-symlinks.sh
+        language: script
+        # every tracked link on every run: removing or renaming a target changes no link
+        always_run: true
+        pass_filenames: false
+
+  # The project's own hooks. `mise exec` and `mise run` put the tools mise.toml pins on PATH, so a commit made
+  # outside a mise shell runs them too.
+  - repo: local
+    hooks:
+      - id: ghalint  # ships no hook of its own
+        name: ghalint
+        entry: mise exec -- ghalint run
         language: system
-      - id: lint:whitespace
-        name: lint:whitespace
-        entry: mise run lint:whitespace --
-        language: system
-      - id: lint:yaml
-        name: lint:yaml
-        entry: mise run lint:yaml --
-        language: system
-      - id: lint:toml
-        name: lint:toml
-        entry: mise run lint:toml --
-        language: system
-      - id: lint:json
-        name: lint:json
-        entry: mise run lint:json --
-        language: system
-      - id: lint:merge-conflict
-        name: lint:merge-conflict
-        entry: mise run lint:merge-conflict --
-        language: system
-      - id: lint:large-files
-        name: lint:large-files
-        entry: mise run lint:large-files --
-        language: system
-      - id: lint:env
-        name: lint:env
-        entry: mise run lint:env --
-        language: system
-      - id: lint:gitleaks
-        name: lint:gitleaks
-        entry: mise run lint:gitleaks --
-        language: system
-      - id: lint:detect-secrets
-        name: lint:detect-secrets
-        entry: mise run lint:detect-secrets --
-        language: system
-      - id: lint:actionlint
-        name: lint:actionlint
-        entry: mise run lint:actionlint --
-        language: system
-      - id: lint:zizmor
-        name: lint:zizmor
-        entry: mise run lint:zizmor --
-        language: system
-      - id: lint:ghalint
-        name: lint:ghalint
-        entry: mise run lint:ghalint --
-        language: system
-      # pre-commit passes no symlink to a hook unless asked.
-      - id: lint:symlinks
-        name: lint:symlinks
-        entry: mise run lint:symlinks --
-        language: system
-        types: [symlink]
-      - id: lint:commit-msg
-        name: lint:commit-msg
-        entry: mise run lint:commit-msg --
-        language: system
-        stages: [commit-msg]
+        files: ^\.github/workflows/[^/]+\.ya?ml$
       # A push runs the changed tests and the branch's secret scan. Slower proofs stay
       # off the push: a push is reversible.
+      # git exports GIT_DIR and GIT_INDEX_FILE to a linked worktree's hooks; a test that runs `git init` in a
+      # temp dir would then act on this repo, so the tests start without them (#25).
       - id: test:changed
         name: test:changed
-        entry: mise run test:changed
+        entry: sh -c 'unset $(git rev-parse --local-env-vars); exec mise run test:changed'
         language: system
         pass_filenames: false
         always_run: true
@@ -88,6 +113,7 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push]
+<<<<<<< before updating
       # The engineering pack's push guards. unset clears the repo-local git variables so a linked worktree never
       # leaks GIT_DIR or GIT_INDEX_FILE.
       - id: push_merge_guard
@@ -121,3 +147,21 @@ repos:
         stages: [post-checkout]
         always_run: true
         pass_filenames: false
+=======
+      # ruff from the project's environment, not its hook repo: uv.lock pins the one version that this hook, an editor
+      # and `uv run ruff` all use, where a `rev:` beside it would drift.
+      - id: ruff-check
+        name: ruff check
+        entry: mise exec -- uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        files: \.pyi?$
+        exclude: *apm_managed
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: mise exec -- uv run ruff format --exit-non-zero-on-format
+        language: system
+        files: \.pyi?$
+        exclude: *apm_managed
+        require_serial: true
+>>>>>>> after updating

@@ -11,8 +11,8 @@ fnox.local.toml
 # Personal agent instructions, each developer's own
 CLAUDE.local.md
 AGENTS.local.md
-# One checkout's own loop config and notes
-.agents/loop.local.yml
+# One checkout's own settings (loop, guards, cloud-run and any later package's) and loop notes
+.agents/*.local.yml
 .agents/loop.local.md
 
 # Agents' worktrees
@@ -33,7 +33,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
-.testmondata
+.testmondata*
 .ruff_cache/
 .mypy_cache/
 dist/
