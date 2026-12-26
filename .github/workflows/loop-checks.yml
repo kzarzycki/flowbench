@@ -33,7 +33,7 @@ jobs:
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
           install: false # listing the parts needs only mise and python3, which the runner has
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # A project may add a ci:narrowed task (a mise task, such as one in .mise/conf.d) that prints
       # narrowed=true to the step output when this run does its own, narrower check in place of the parts.
       - id: mode
