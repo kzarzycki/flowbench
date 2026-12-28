@@ -9,6 +9,7 @@
 # itself when the command exits, however it exits. GATE_JOBS, exported to the command, is the cores
 # free when it starts (online cores minus the 1-minute load average, at least 1): a parallel runner
 # reads it, e.g. `pytest -n "$GATE_JOBS"`, instead of adding a worker per core on a loaded host.
+# A GATE_JOBS the caller already set is kept. Under CI=true (a runner runs one job) it is every online core.
 # LOOP_GATE_SLOT_HELD names the slot a run already holds: the loop's local-ci and land set it around each
 # gate step, and gate-slot sets it for its command. Under a slot of its own directory gate-slot takes no
 # lock, since it would wait on its own parent forever.
@@ -43,10 +44,12 @@ exec perl -MFcntl=:flock -e '
     }
     sleep 2;
   }
-  my $cores = `getconf _NPROCESSORS_ONLN 2>/dev/null`;
-  $cores = $cores =~ /^\s*(\d+)/ && $1 > 0 ? $1 : 1;
-  my $load = do { local $ENV{LC_ALL} = "C"; `uptime` } =~ /load averages?: *([0-9.]+)/ ? $1 : 0;
-  my $free = int($cores - $load);
-  $ENV{GATE_JOBS} = $free < 1 ? 1 : $free > $cores ? $cores : $free;
+  if (length($ENV{GATE_JOBS} // "") == 0) {
+    my $cores = `getconf _NPROCESSORS_ONLN 2>/dev/null`;
+    $cores = $cores =~ /^\s*(\d+)/ && $1 > 0 ? $1 : 1;
+    my $load = do { local $ENV{LC_ALL} = "C"; `uptime` } =~ /load averages?: *([0-9.]+)/ ? $1 : 0;
+    my $free = ($ENV{CI} // "") eq "true" ? $cores : int($cores - $load);
+    $ENV{GATE_JOBS} = $free < 1 ? 1 : $free > $cores ? $cores : $free;
+  }
   exec { $command[0] } @command or die "gate-slot: $command[0]: $!\n";
 ' "$dir" "$slots" "$@"
