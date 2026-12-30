@@ -1,0 +1,44 @@
+# Portable role capability contract for Project Manager (orchestrator-agnostic).
+# Compiled into target-specific structural enforcement by scripts/render_adapter.py.
+schema_version: 1
+role: project-manager
+title: "Project Manager"
+description: "Project-scoped coordinator and triage lead. Zero shell, zero code edits, zero PR merges, zero verifier dispatch."
+instructions: ../skills/chief-of-staff/roles/pm.md
+
+capabilities:
+  allow:
+    # Coordination & orchestration
+    - orchestration.session.spawn_lead
+    - orchestration.session.message
+    - orchestration.session.observe
+    - orchestration.session.lifecycle
+    - orchestration.host.inspect
+    # Typed CoS state (via cos-ops)
+    - cos.values.read
+    - cos.start_gate.check
+    - cos.board.read
+    - cos.board.write
+    - cos.decisions.read
+    - cos.decisions.append
+    - cos.registry.read_write
+    - cos.on_duty.read_write
+    # Issue tracker (read + issue filing only)
+    - tracker.read
+    - tracker.issue.create
+    - tracker.issue.comment
+    # Owner & memory
+    - owner.ask_card
+    - owner.inbox.post
+    - memory.recall
+    - memory.retain
+
+  # Hard prohibitions: every adapter MUST enforce these structurally, not only in prose.
+  forbid:
+    - os.shell
+    - fs.write_code
+    - forge.merge_pr
+    - forge.approve_pr
+    - forge.push
+    - orchestration.dispatch_worker
+    - orchestration.dispatch_verifier

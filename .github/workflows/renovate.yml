@@ -1,13 +1,13 @@
-# Opens the weekly dependency PRs: runs the Renovate CLI from this repo's renovate.json in this
-# repo's own Actions (`mise run deps:renovate-weekly`, which runs the task a developer runs by hand), so its
-# postUpgradeTasks run `agent:sync --refresh` and a pin-bump PR carries the refreshed lock and agent
-# files. The PR is opened with the RENOVATE_TOKEN secret, not github.token, because a PR opened with
-# github.token starts no CI. Without the secret the job says so and ends green. Setup: the
-# template's README, https://github.com/kzarzycki/project-templates#weekly-run-in-github-actions-agent-layer
+# Opens dependency PRs on demand (a self-hosted Renovate is the scheduled run): runs the Renovate CLI
+# from this repo's renovate.json in this repo's own Actions (`mise run deps:renovate-weekly`, which runs
+# the task a developer runs by hand), so its postUpgradeTasks run `agent:sync --refresh` and a pin-bump
+# PR carries the refreshed lock and agent files. The PR is opened with the RENOVATE_TOKEN secret, not
+# github.token, because a PR opened with github.token starts no CI. Without the secret the run fails and
+# says so; the Actions variable RENOVATE_WORKFLOW=off skips the job, for a repo another Renovate serves.
+# Setup: the template's README,
+# https://github.com/kzarzycki/project-templates#manual-run-in-github-actions-agent-layer
 name: Renovate
 on:
-  schedule:
-    - cron: "23 4 * * 1" # Monday, inside the nightly and weekly windows of renovate.json
   workflow_dispatch:
 
 permissions: {}
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   renovate:
-    if: ${{ github.repository == 'kzarzycki/flowbench' && true }}
+    if: ${{ github.repository == 'kzarzycki/flowbench' && vars.RENOVATE_WORKFLOW != 'off' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

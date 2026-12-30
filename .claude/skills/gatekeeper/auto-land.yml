@@ -1,0 +1,80 @@
+# Opt-in forge-side auto-land workflow (#4200).
+# Copy to `.github/workflows/auto-land.yml` and set `land.auto_land: true` in `.gatekeeper.yml`
+# on the default branch to enable. Off by default: repos that leave `land.auto_land` unset or
+# `false` (or use `land.queue: mergify|github`) continue using lead-driven `gatekeeper.py land <pr>`.
+#
+# Always runs from the default branch (uses default-branch-executed triggers only and pins
+# `actions/checkout` to `default_branch`, never checking out or executing PR code). Evaluates
+# two-step merge gating (`origin/<base>`'s `.gatekeeper.yml` deterministic checks/paths +
+# cross-family verifier `Risk:` rating + head gate pass record) via `gatekeeper.py auto-land <pr>`
+# and squash-merges pinned to the verified head SHA only when `check merge` exits 0 with
+# `merge: gates`. High-risk / top-level-rule PRs (`merge: go` or `merge: approval`) are never
+# auto-merged and remain human/steward-gated.
+name: Auto-land
+
+on:
+  pull_request_target:
+    types: [ready_for_review, synchronize, unlabeled]
+  check_suite:
+    types: [completed]
+  status: {}
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to evaluate
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: read
+  checks: read
+
+concurrency:
+  group: auto-land-${{ github.event.pull_request.number || github.event.inputs.pr || github.event.check_suite.head_sha || github.event.sha }}
+  cancel-in-progress: false
+
+jobs:
+  auto-land:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Resolve PR number
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+          HEAD_SHA: ${{ github.event.check_suite.head_sha || github.event.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EVENT_PR" ]; then
+            echo "number=$EVENT_PR" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$HEAD_SHA" ]; then
+            echo "no PR number or head SHA in event; skipping"
+            exit 0
+          fi
+          pr_num=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '[.[] | select(.state == "open" and .draft == false)][0].number // empty')
+          if [ -n "$pr_num" ]; then
+            echo "number=$pr_num" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Evaluate gatekeeper policy and auto-land if eligible
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          uv run .agents/skills/gatekeeper/scripts/gatekeeper.py auto-land "$PR_NUMBER"

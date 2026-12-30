@@ -1,12 +1,10 @@
-# Weekly automated Copier template update: normalizes local _src_path, runs
+# Manual Copier template update (Renovate's copier manager is the scheduled one): normalizes local _src_path, runs
 # `copier update --defaults --trust --conflict inline`, and opens/updates a single rolling PR.
 # Clean updates open a ready PR; conflict markers keep it Draft with `template-sync`.
-# Setup: https://github.com/kzarzycki/project-templates#automated-weekly-copier-updates
+# Setup: https://github.com/kzarzycki/project-templates#manual-copier-update-workflow
 name: Copier Update
 
 on:
-  schedule:
-    - cron: "17 5 * * 1" # Monday morning UTC
   workflow_dispatch:
 
 permissions: {}
@@ -27,6 +25,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          token: ${{ secrets.COPIER_UPDATE_TOKEN || secrets.RENOVATE_TOKEN || github.token }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -144,7 +143,12 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_header}" \
-            push --force-with-lease origin "$UPDATE_BRANCH"
+            push --no-verify --force-with-lease origin "$UPDATE_BRANCH" 2>&1 | tee "${RUNNER_TEMP:-/tmp}/push.log" || {
+            if grep -qiE 'workflows?`? (permission|scope)|permission to .* denied|not accessible|error: 403' "${RUNNER_TEMP:-/tmp}/push.log"; then
+              echo "::error title=Copier update cannot push::The token may not push ${UPDATE_BRANCH}. Add a COPIER_UPDATE_TOKEN secret with contents, pull-requests and workflows write (template releases change .github/workflows/)."
+            fi
+            exit 1
+          }
 
       - name: Open or update rolling pull request
         if: steps.answers.outputs.present == 'true' && steps.update.outputs.changed == 'true'
@@ -182,6 +186,18 @@ jobs:
             )
           fi
 
+          create_pr() {
+            local out
+            if ! out="$(gh pr create "$@" 2>&1)"; then
+              printf '%s\n' "$out" >&2
+              if grep -qiE 'not permitted to create|not accessible|HTTP 403|permission' <<<"$out"; then
+                echo "::error title=Copier update cannot open a pull request::Turn on the repository setting \"Allow GitHub Actions to create and approve pull requests\" (Settings, Actions, General), or add a COPIER_UPDATE_TOKEN secret with contents, pull-requests and workflows write."
+              fi
+              return 1
+            fi
+            printf '%s\n' "$out"
+          }
+
           existing="$(gh pr list --head "$UPDATE_BRANCH" --state open --json number,isDraft --jq '.[0] // empty')"
           if [ -n "$existing" ]; then
             pr_num="$(printf '%s' "$existing" | python3 -c 'import json,sys; print(json.load(sys.stdin)["number"])')"
@@ -200,8 +216,8 @@ jobs:
             fi
           else
             if [ "$HAS_CONFLICTS" = "true" ]; then
-              gh pr create --base "$DEFAULT_BRANCH" --head "$UPDATE_BRANCH" --title "$title" --body "$body" --draft --label "$CONFLICT_LABEL"
+              create_pr --base "$DEFAULT_BRANCH" --head "$UPDATE_BRANCH" --title "$title" --body "$body" --draft --label "$CONFLICT_LABEL"
             else
-              gh pr create --base "$DEFAULT_BRANCH" --head "$UPDATE_BRANCH" --title "$title" --body "$body"
+              create_pr --base "$DEFAULT_BRANCH" --head "$UPDATE_BRANCH" --title "$title" --body "$body"
             fi
           fi
