@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f4;--card:#fff;--line:#e4e4e0;--t1:#191919;--t2:#666;--link:#1b64be;
+ --s0:#9dc8f7;--s1:#6aabf1;--s2:#338ced;--s3:#2370cd;--s4:#0f4a96;--s5:#0aac23;--good:#006c10;--warn:#8a5a00;--bad:#b42324}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--card:#191919;--line:#2c2c2c;--t1:#efefef;--t2:#9c9c9c;--link:#6aabf1;
+ --s0:#1757ac;--s1:#1b64be;--s2:#2370cd;--s3:#338ced;--s4:#6aabf1;--s5:#0aac23;--good:#3ccf55;--warn:#f2b84b;--bad:#ff7b7b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}h1{font-size:22px;margin:0}
+.muted{color:var(--t2)}.small{font-size:13px}.err{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:84px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--t1)}
+.tile:hover{text-decoration:none;border-color:var(--link)}.tile b{display:block;font-size:30px;font-weight:600;line-height:1.2}
+.tile span{color:var(--t2);font-size:13px}.tile.hot b{color:var(--bad)}
+.stages{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.sec>summary{padding:10px 14px;font-weight:600;font-size:16px}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";display:inline-block;width:1em;color:var(--t2);transition:transform .1s}
+details[open]>summary::before{transform:rotate(90deg)}
+.body{padding:0 14px 12px}details details{margin:2px 0 2px 0}details details>summary{padding:6px 0}
+.row{padding:7px 0;border-top:1px solid var(--line);min-width:0}.row:first-child{border-top:0}
+.top{display:flex;gap:8px;align-items:baseline;min-width:0}.top>.t{flex:1;min-width:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:3px;padding-left:2px;font-size:13px;color:var(--t2)}
+.line{color:var(--t2);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+summary{overflow-wrap:anywhere}.sm{font-weight:400;font-size:13px;color:var(--t2);margin-left:4px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.clamp.open{-webkit-line-clamp:unset}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:1px 8px 1px 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--t1)}
+.badge i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kind{display:inline-block;min-width:4.6em;margin-right:6px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--t2);text-align:center;vertical-align:1px}
+.kind.k-epic{background:var(--t1);border-color:var(--t1);color:var(--card)}.kind.k-pr,.kind.k-draft{border-color:var(--link);color:var(--link)}.kind.k-draft{border-style:dashed}
+.fresh{font-size:13px}.fresh.stale{color:var(--warn)}
+.chip{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--bg);color:var(--t2);white-space:nowrap}
+.chip.gone{opacity:.6;text-decoration:line-through dotted}.st-good{color:var(--good)}.st-bad{color:var(--bad)}.st-warn{color:var(--warn)}
+.sub{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.03em}
+.indent{padding-left:18px}.nest{margin-left:18px;padding-left:10px;border-left:2px solid var(--line)}.nest .row{padding:4px 0;border-top:0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:4px 8px 4px 0;border-top:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body><main>
+<header><h1>Factory</h1><span id="asof" class="fresh muted"></span><span id="errs" class="err small"></span></header>
+<div id="app" class="muted">Loading…</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago = t => { if (!t) return "never"; const s = Date.now()/1000 - (typeof t === "string" ? Date.parse(t)/1000 : t);
+  return s < 90 ? Math.round(s)+"s ago" : s < 5400 ? Math.round(s/60)+"m ago" : s < 129600 ? Math.round(s/3600)+"h ago" : Math.round(s/86400)+"d ago"; };
+// What each row is, before its number: GitHub numbers issues and PRs in one sequence, so "#123" alone can't say.
+const KIND = {epic:"◆ Epic", issue:"○ Issue", pr:"⇄ PR", draft:"⇄ Draft"};
+const kind = k => '<span class="kind k-'+k+'">'+KIND[k]+'</span>';
+const ik = i => kind(i.epic ? "epic" : "issue");
+const a = (href, text) => !/^https?:\/\//.test(href||"") ? text : '<a href="'+esc(href)+'" target="_blank" rel="noopener">'+text+'</a>';
+let D = null, STAGES = [];
+// An epic someone has started reads whether anyone moves it (factory.py epic_status), not its least advanced story.
+const EPIC = {"Needs owner": "var(--warn)", "Active": "var(--s2)", "Waiting": "var(--t2)"};
+const epicStage = e => e.status ? '<span class="badge"><i style="background:'+EPIC[e.status]+'"></i>'+esc(e.status)+'</span>' : stage(e.stage);
+const istage = i => i.epic ? epicStage(i) : stage(i.stage);
+const stage = (s, n) => '<span class="badge"><i style="background:var(--s'+STAGES.indexOf(s)+')"></i>'+esc(s)+(n != null ? ' <b>'+n+'</b>' : '')+'</span>';
+const ci = c => ({pass:'<span class="chip st-good">✓ CI pass</span>', fail:'<span class="chip st-bad">✗ CI failing</span>',
+  running:'<span class="chip st-warn">● CI running</span>'})[c] || "";
+const status = s => ({running:'<span class="chip st-good">● running</span>', failed:'<span class="chip st-bad">✗ failed</span>',
+  idle:'<span class="chip">○ idle</span>'})[s] || '<span class="chip">'+esc(s)+'</span>';
+// one row: lead badge + title on top, meta chips below, optional detail line
+const R = (lead, title, meta="", line="") => '<div class="row"><div class="top">'+lead+'<div class="t">'+title+'</div></div>'
+  + (meta ? '<div class="meta">'+meta+'</div>' : '') + (line ? '<div class="line clamp">'+line+'</div>' : '') + '</div>';
+const OPEN = JSON.parse(localStorage.getItem("factory.open") || "{}");
+const isOpen = (id, dflt) => id in OPEN ? OPEN[id] : dflt;
+const sec = (id, title, sm, body, open) => '<details class="sec" id="'+id+'"'+(isOpen(id, open)?" open":"")+'><summary>'+title+(sm ? '<span class="sm">'+sm+'</span>' : '')+'</summary><div class="body">'+body+'</div></details>';
+const sub = (id, title, body, open=false) => '<details id="'+id+'"'+(isOpen(id, open)?" open":"")+'><summary>'+title+'</summary><div class="indent">'+body+'</div></details>';
+document.addEventListener("toggle", e => { if (e.target.id) { OPEN[e.target.id] = e.target.open; localStorage.setItem("factory.open", JSON.stringify(OPEN)); } }, true);
+document.addEventListener("click", e => { if (e.target.classList.contains("clamp")) e.target.classList.toggle("open");
+  const g = e.target.closest("[data-group]"); if (g) setGroup(g.dataset.group); });
+const rows = (list, f, empty="Nothing here.") => list.length ? list.map(f).join("") : '<div class="muted small">'+empty+'</div>';
+// One chip per session: its role, a dot while it runs; the full title is the tooltip, since the row already names the work.
+const sessLinks = ss => [...new Map(ss.map(s => [s.id, s])).values()].map(s => a(s.link, '<span class="chip'+({running:' st-good',failed:' st-bad',archived:' gone'}[s.status]||'')+'" title="'+esc(s.title)+(s.status==="archived"?" (archived)":"")+'">'+({running:"● ",failed:"✗ ",archived:"◌ "}[s.status]||"")+esc(s.role)+'</span>')).join(" ");
+// Who holds an item (factory.py claim): nothing for a claimed one, a warning chip for the gaps.
+const CLAIM = {orphaned: '<span class="chip st-warn" title="only archived sessions worked on it">orphaned</span>', unclaimed: '<span class="chip st-warn" title="no session works on it">unclaimed</span>'};
+const FLIGHT = ["Building", "Verifying", "Queued"];
+const claimChip = x => FLIGHT.includes(x.stage) ? (CLAIM[x.claim] || "") : "";
+const usd = (v, d=2) => v == null ? "–" : "$"+Number(v).toFixed(d);
+const num = v => v == null ? "–" : Math.round(v).toLocaleString();
+const ghRef = ref => { const [r, n] = ref.split("#"); return a("https://github.com/"+r+"/issues/"+n, esc(ref.split("/")[1])); };
+let GROUP = (() => { try { return localStorage.getItem("factory.group") || "harness"; } catch (_) { return "harness"; } })();
+function setGroup(g) { GROUP = g; try { localStorage.setItem("factory.group", g); } catch (_) {} const y = scrollY; render(); scrollTo(0, y); }
+const byStage = (x, y) => STAGES.indexOf(y.stage) - STAGES.indexOf(x.stage);
+const groupBy = (list, key, f) => [...new Set(list.map(x => x[key]))].map(k => '<div class="sub">'+esc(k)+' ('+list.filter(x => x[key] === k).length+')</div>' + list.filter(x => x[key] === k).map(f).join("")).join("") || '<div class="muted small">Nothing here.</div>';
+
+function render() {
+  const d = D, now = Date.now()/1000, repos = d.repos || [];
+  const inflight = repos.flatMap(r => r.prs.map(p => ({...p, repo: r.repo})));
+  const backlog = repos.flatMap(r => r.issues.filter(i => i.stage === "Spec approved" && !i.prs.length && !i.children.length).map(i => ({...i, repo: r.repo})));
+  const shipped = repos.flatMap(r => r.merged), done = repos.flatMap(r => r.completed || []), tags = repos.flatMap(r => r.tags);
+  const mine = d.sessions.filter(s => s.mine), active = mine.filter(s => now - s.updated < 86400);
+  const inbox = d.needs.filter(n => n.source === "inbox"), board = d.needs.filter(n => n.source === "board");
+  const ghNeeds = repos.flatMap(r => r.issues.filter(i => i.needs_owner).map(i => ({...i, repo: r.repo})));
+  const urgent = inbox.length + board.filter(n => n.urgent).length;
+  const running = d.sessions.filter(s => s.status === "running");
+  const gaps = repos.flatMap(r => r.prs.map(p => ({...p, k: p.draft ? "draft" : "pr", repo: r.repo})).concat(r.issues.filter(i => !i.epic).map(i => ({...i, k: "issue", repo: r.repo}))))
+    .filter(x => FLIGHT.includes(x.stage) && x.claim !== "claimed");
+  const tops = repos.flatMap(r => r.issues.filter(i => !(r.issues.some(j => j.number === i.parent))).map(i => i.stage));
+
+  let h = '<div class="tiles">'
+    + tile("needs", urgent, "Needs you now", urgent, (inbox.length+board.length+ghNeeds.length)+" items in all")
+    + tile("threads", active.length, "My threads today", 0, mine.length+" open in all")
+    + tile("repos", inflight.length, "PRs in flight", 0, inflight.filter(p=>p.ci==="fail").length+" failing CI")
+    + tile("backlog", backlog.length, "Approved, not started", 0, "specs with no PR")
+    + tile("shipped", shipped.length, "Merged in 48 h", 0, tags.length+" tags")
+    + tile("gaps", gaps.length, "Claim gaps", gaps.length, "in-flight work no live session holds")
+    + (d.usage ? tile("spend", usd(d.usage.cost_today, 0), "Spend today", (d.breaker && d.breaker.trips || []).length, (d.spend ? usd(d.spend.burn.filter(b=>b.harness==="all").map(b=>b.usd_min)[0], 3)+"/min now · " : "")+"breaker "+((d.breaker||{}).mode||"?")) : "")
+    + tile("pulse", running.length, "Sessions running", 0, d.hosts.filter(x=>x.status==="online").length+" hosts online") + '</div>';
+  h += '<div class="stages">' + STAGES.map(s => stage(s, s==="Shipped" ? shipped.length : tops.filter(x=>x===s).length)).join("")
+    + '<span class="muted small">initiatives by stage · Shipped counts merges in 48 h</span></div>';
+
+  const boardRow = n => R('<span class="chip'+(n.urgent?' st-bad':'')+'">'+(n.urgent?"urgent":"open")+'</span>', '<span class="clamp">'+esc(n.ask)+'</span>');
+  h += sec("needs", "Needs you", inbox.length+" Inbox cards · "+board.length+" on the board · "+ghNeeds.length+" issues",
+    '<div class="sub">Inbox cards ('+inbox.length+')</div>' + rows(inbox, n => R('<span class="chip st-bad">card</span>', a(n.link, esc(n.title)), esc(n.repo||"other"), esc(n.ask)), "No open cards.")
+    + '<div class="sub">Board: needs the owner ('+board.length+')</div>' + rows(board.filter(n => n.urgent), boardRow, "Nothing urgent.")
+    + (board.some(n => !n.urgent) ? sub("needs-board-rest", "Not urgent ("+board.filter(n => !n.urgent).length+")", rows(board.filter(n => !n.urgent), boardRow)) : "")
+    + sub("needs-gh", "Issues labelled needs-owner ("+ghNeeds.length+")", groupBy(ghNeeds, "repo", i => R(istage(i), ik(i)+a(i.url, "#"+i.number+" "+esc(i.title)), ago(i.updated)))), true);
+
+  const thread = s => R(status(s.status), a(s.link, esc(s.title)),
+    '<span class="chip">'+esc(s.repo || "other")+'</span><span>'+esc(s.role)+'</span><span>'+esc(s.host)+'</span>'
+    + (s.cards ? '<span class="chip st-bad">'+s.cards+' card</span>' : '') + '<span>'+ago(s.updated)+'</span>', esc(s.line));
+  const byAge = (x,y) => y.updated - x.updated;
+  h += sec("threads", "My threads", active.length+" moved today · "+mine.length+" open", rows(active.sort(byAge), thread, "No thread of yours moved in 24 h.")
+    + sub("threads-older", "Older ("+(mine.length-active.length)+")", rows(mine.filter(s => now - s.updated >= 86400).sort(byAge), thread)), true);
+
+  h += sec("repos", "Work by repo", "open a repo for its epics, PRs and ideas", repos.map(repoBlock).join(""), true);
+
+  h += sec("gaps", "Claim gaps", gaps.length+" PRs and stories in flight that no live session holds", groupBy(gaps.sort(byStage), "repo", x => R(stage(x.stage), kind(x.k)+a(x.url, "#"+x.number+" "+esc(x.title)), claimChip(x) + (x.cost ? '<span class="chip" title="cost of its sessions, 7 days">'+usd(x.cost)+'</span>' : '') + sessLinks(x.sessions) + '<span>'+ago(x.updated)+'</span>')), gaps.length > 0);
+
+  h += sec("backlog", "Backlog", backlog.length+" approved specs with no PR", groupBy(backlog, "repo", i => R(istage(i), ik(i)+a(i.url, "#"+i.number+" "+esc(i.title)), "updated "+ago(i.updated))), false);
+
+  const recent = shipped.map(p => ({...p, k: "pr", verb: "merged"})).concat(done.map(i => ({...i, k: i.epic ? "epic" : "issue", verb: "closed"})))
+    .sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  h += sec("shipped", "Recently completed", done.length+" stories · "+shipped.length+" PRs in 48 h · "+tags.length+" tags in 24 h", groupBy(recent, "repo", p => R('<span class="chip st-good">✓</span>', kind(p.k)+a(p.url, "#"+p.number+" "+esc(p.title)), p.verb+" "+ago(p.at)))
+    + (tags.length ? '<div class="sub">Tags</div><div class="meta">' + tags.map(t => a(t.url, '<span class="chip">'+esc(t.repo)+" "+esc(t.name)+'</span>')).join("") + '</div>' : ""), false);
+
+  if (d.prometheus !== false || d.breaker || d.usage) h += sec("spend", "Spend and limits", spendNote(d), spendBlock(d), true);
+  h += sec("lineage", "Session tree", "who started whom, and what each works on", lineage(d), false);
+  h += sec("pulse", "Factory pulse", running.length+" running · "+d.sessions.filter(s=>s.status==="failed").length+" failed", pulse(d, running), false);
+  $("#app").className = ""; $("#app").innerHTML = h;
+}
+const tile = (id, n, label, hot, note) => '<a class="tile'+(hot?' hot':'')+'" href="#'+id+'" onclick="openSec(\''+id+'\')"><b>'+n+'</b><span>'+esc(label)+'<br>'+esc(note)+'</span></a>';
+function openSec(id){ const el = document.getElementById(id); if (el) el.open = true; }
+
+function repoBlock(r) {
+  const flight = r.prs, fail = flight.filter(p => p.ci === "fail").length, own = r.issues.filter(i => i.needs_owner).length;
+  const count = s => flight.filter(p => p.stage === s).length;
+  const facts = [["Building","Verifying","Queued"].filter(count).map(s => count(s)+" "+s.toLowerCase()).join(", ") || "no open PRs",
+    fail ? fail+" failing CI" : "", own ? own+" need you" : "", r.merged.length ? r.merged.length+" merged 48h" : ""].filter(Boolean).join(" · ");
+  const byNum = Object.fromEntries(r.issues.map(i => [i.number, i])), prBy = Object.fromEntries(r.prs.map(p => [p.number, p]));
+  const prRow = p => R(stage(p.stage), kind(p.draft ? "draft" : "pr")+a(p.url, "#"+p.number+" "+esc(p.title)),
+    ci(p.ci) + (p.hold ? '<span class="chip st-warn">⏸ hold</span>' : '') + claimChip(p) + (p.cost ? '<span class="chip" title="cost of its sessions, 7 days">'+usd(p.cost)+'</span>' : '') + sessLinks(p.sessions) + '<span>'+ago(p.updated)+'</span>');
+  // An issue's open PRs sit under it, so each piece of work shows once; the PR list keeps only PRs that close no listed issue.
+  const nest = i => i.prs.filter(n => prBy[n]).map(n => '<div class="nest">'+prRow(prBy[n])+'</div>').join("");
+  const issRow = i => R(istage(i), ik(i)+a(i.url, "#"+i.number+" "+esc(i.title)), (i.epic ? "" : claimChip(i)) + sessLinks(i.sessions) + '<span>'+ago(i.updated)+'</span>') + nest(i);
+  const nested = new Set(r.issues.flatMap(i => i.prs));
+  const alone = flight.filter(p => !nested.has(p.number));
+  const epics = r.issues.filter(i => i.epic);
+  let b = "";
+  if (epics.length) b += '<div class="sub">Epics ('+epics.length+')</div>' + epics.sort(byStage).map(e => sub("e-"+r.repo+"-"+e.number,
+      epicStage(e)+' '+kind("epic")+esc(e.title)+' <span class="sm">'+e.progress[0]+'/'+e.progress[1]+' stories done'+(e.next ? ' · next: '+esc(e.next) : e.progress[1] && e.progress[0] === e.progress[1] && !e.prs.length ? ' · next: close the epic' : '')+'</span>'+sessLinks(e.sessions)+' '+a(e.url, "#"+e.number),
+      nest(e) + rows(e.children.map(n => byNum[n]).sort(byStage), issRow, "No open stories."))).join("");
+  const order = ["Queued","Verifying","Building"];
+  b += sub("prs-"+r.repo, "Pull requests with no listed issue ("+alone.length+" of "+flight.length+")", rows(alone.sort((x,y) => order.indexOf(x.stage)-order.indexOf(y.stage) || (y.ci==="fail")-(x.ci==="fail")), prRow, flight.length ? "Every open PR sits under its issue." : "No open PRs."), true);
+  const loose = r.issues.filter(i => !i.epic && !(i.parent in byNum));
+  const ideas = loose.filter(i => i.stage === "Idea"), specd = loose.filter(i => i.stage !== "Idea");
+  if (specd.length) b += sub("iss-"+r.repo, "Issues past idea ("+specd.length+")", rows(specd.sort(byStage), issRow));
+  b += sub("ideas-"+r.repo, "Ideas and open questions ("+ideas.length+(r.issues_capped ? ", newest 100 open issues only" : "")+")", rows(ideas, issRow));
+  return sub("repo-"+r.repo, '<b>'+esc(r.repo)+'</b><span class="sm">'+esc(facts)+'</span>', b);
+}
+
+function pulse(d, running) {
+  const groups = {};
+  running.forEach(s => { const k = (s.harness||"?")+" · "+(s.model||"?"); (groups[k] = groups[k] || []).push(s); });
+  let h = '<div class="sub">Running now ('+running.length+')</div>' + rows(Object.entries(groups), ([k, ss]) =>
+    R('<span class="chip">'+ss.length+'</span>', '<b>'+esc(k)+'</b>', ss.map(s => a(s.link, esc(s.title))+' ('+esc(s.host)+')').join(" · ")), "Nothing running.");
+  const on = d.hosts.filter(x => x.status === "online"), off = d.hosts.filter(x => x.status !== "online");
+  h += '<div class="sub">Hosts</div><div class="meta">' + on.map(x => '<span class="chip st-good">● '+esc(x.name)+(x.running ? " · "+x.running+" running" : "")+'</span>').join("") + '</div>'
+    + (off.length ? '<div class="muted small" style="margin-top:6px">Offline: '+off.map(x => esc(x.name)).join(", ")+'</div>' : "");
+  const failed = d.sessions.filter(s => s.status === "failed");
+  if (failed.length) h += sub("failed", "Failed sessions ("+failed.length+")", rows(failed.sort((x,y)=>y.updated-x.updated), s =>
+    R(status(s.status), a(s.link, esc(s.title)), '<span class="chip">'+esc(s.repo||"other")+'</span><span>'+ago(s.updated)+'</span>')));
+  return h;
+}
+
+const spendNote = d => [d.usage ? usd(d.usage.cost_today)+" today · "+usd(d.usage.cost_last_7d, 0)+" in 7 d" : "", d.breaker ? "breaker "+esc(d.breaker.mode)+((d.breaker.trips||[]).length ? " · "+d.breaker.trips.length+" tripped" : "") : ""].filter(Boolean).join(" · ");
+
+function spendBlock(d) {
+  const s = d.spend, b = d.breaker;
+  let h = "";
+  if (d.usage) h += '<div class="meta">Omnigent spend: <b>'+usd(d.usage.cost_today)+'</b> today · '+usd(d.usage.cost_last_7d)+' in 7 days · '+usd(d.usage.cost_last_30d)+' in 30 days</div>';
+  if (b) {
+    const th = b.thresholds || {};
+    h += '<div class="sub">Circuit breaker</div><div class="meta"><span class="chip'+(b.mode==="enforce"?" st-good":" st-warn")+'">mode '+esc(b.mode)+'</span>'+(b.ceiling ? '<span class="chip">ceiling on</span>' : '')
+      + '<span>'+(b.trips||[]).length+' tripped</span><span>'+(b.snoozes||[]).length+' snoozed</span></div>'
+      + '<table><tr><th>Limit</th><th>USD</th><th>Weighted tokens</th><th>Raw tokens</th><th>Quota velocity</th></tr>' + Object.entries(th).map(([k, t]) =>
+        '<tr><td>per '+esc(k)+'</td><td class="n">'+usd(t.usd)+'</td><td class="n">'+num(t.weighted_tokens)+'</td><td class="n">'+num(t.raw_tokens)+'</td><td class="n">'+(t.quota_velocity_percent != null ? esc(t.quota_velocity_percent)+"%" : "–")+'</td></tr>').join("") + '</table>'
+      + rows(b.trips || [], t => R('<span class="chip st-bad">tripped</span>', esc(JSON.stringify(t))), "")
+      + rows(b.snoozes || [], t => R('<span class="chip">snoozed</span>', esc(JSON.stringify(t))), "");
+  }
+  if (d.prometheus === false) return h || '<div class="muted small">No Prometheus in this setup.</div>';
+  if (!s) return h + '<div class="muted small">Prometheus is not reachable from this collector.</div>';
+  h += '<div class="sub">Breaker events, 24 h</div>' + (s.events.length ? '<table><tr><th>Action</th><th>Scope</th><th>Signal</th><th>Count</th></tr>' + s.events.map(e =>
+    '<tr><td>'+esc(e.action)+'</td><td>'+esc(e.scope)+'</td><td>'+esc(e.signal)+'</td><td class="n">'+e.n+'</td></tr>').join("") + '</table>' : '<div class="muted small">None.</div>');
+  h += '<div class="sub">Burn rate, last 15 min per harness · all: the breaker\'s gauges</div><table><tr><th>Harness</th><th>USD/min</th><th>Tok/min (all: weighted)</th><th>Raw tok/min</th><th>Hottest session USD/min</th></tr>' + s.burn.map(x =>
+    '<tr><td>'+esc(x.harness)+'</td><td class="n">'+usd(x.usd_min, 3)+'</td><td class="n">'+num(x.tok_min)+'</td><td class="n">'+num(x.raw_min)+'</td><td class="n">'+usd(x.top_session_usd_min, 3)+'</td></tr>').join("") + '</table>';
+  if (s.limits.length) h += '<div class="sub">Rate limits</div><table><tr><th>Limit</th><th>Used</th></tr>' + s.limits.map(l =>
+    '<tr><td>'+esc(Object.values(l.labels).join(" · "))+'</td><td class="n">'+l.used+'%</td></tr>').join("") + '</table>';
+  const g = s.attrs.includes(GROUP) ? GROUP : s.attrs[0], agg = {};
+  s.rows.forEach(r => { const x = agg[r[g]] = agg[r[g]] || {cost: 0, tokens: 0, cost7d: 0}; x.cost += r.cost; x.tokens += r.tokens; x.cost7d += r.cost7d; });
+  h += '<div class="sub">Spend by '+esc(g)+'</div><div class="meta">' + s.attrs.map(k => '<a href="javascript:void 0" data-group="'+esc(k)+'"><span class="chip'+(k===g?" st-good":"")+'">'+esc(k)+'</span></a>').join("") + '</div>'
+    + '<table><tr><th>'+esc(g)+'</th><th>Cost 24 h</th><th>Tokens 24 h</th><th>Cost 7 d</th></tr>' + Object.entries(agg).sort((x, y) => y[1].cost7d - x[1].cost7d).map(([k, x]) =>
+      '<tr><td>'+esc(k)+'</td><td class="n">'+usd(x.cost)+'</td><td class="n">'+num(x.tokens)+'</td><td class="n">'+usd(x.cost7d)+'</td></tr>').join("") + '</table>';
+  const top = Object.entries(s.prs).sort((x, y) => y[1] - x[1]).slice(0, 15);
+  if (top.length) h += '<div class="sub">Costliest PRs, 7 d</div><table><tr><th>PR</th><th>Cost</th></tr>' + top.map(([ref, c]) =>
+    '<tr><td>'+ghRef(ref)+'</td><td class="n">'+usd(c)+'</td></tr>').join("") + '</table>';
+  return h;
+}
+
+// Every live session under the one that started it; a session whose starter is gone or archived is a root.
+function lineage(d) {
+  const by = Object.fromEntries(d.sessions.map(s => [s.id, s])), kids = {};
+  d.sessions.forEach(s => { if (s.parent && by[s.parent]) (kids[s.parent] = kids[s.parent] || []).push(s); });
+  const now = Date.now()/1000, last = (s, seen = new Set()) => seen.has(s.id) ? 0 : (seen.add(s.id), Math.max(s.updated || 0, ...(kids[s.id] || []).map(k => last(k, seen))));
+  const node = (s, seen) => seen.has(s.id) ? "" : (seen.add(s.id), R(status(s.status), a(s.link, esc(s.title)),
+    '<span>'+esc(s.role)+'</span><span>'+esc(s.harness||"?")+' · '+esc(s.host)+'</span>' + (s.items||[]).map(ghRef).join(" ") + '<span>'+ago(s.updated)+'</span>')
+    + ((kids[s.id] || []).length ? '<div class="nest">'+kids[s.id].sort((x, y) => y.updated - x.updated).map(k => node(k, seen)).join("")+'</div>' : ""));
+  const roots = d.sessions.filter(s => !(s.parent && by[s.parent])), reach = new Set();
+  const walk = s => { if (!reach.has(s.id)) { reach.add(s.id); (kids[s.id] || []).forEach(walk); } };
+  roots.forEach(walk);
+  d.sessions.forEach(s => {  // live sessions that start each other: a session on the loop roots it, never one below it
+    if (reach.has(s.id)) return;
+    let cur = s; const up = new Set();
+    while (!up.has(cur.id)) { up.add(cur.id); cur = by[cur.parent]; }
+    roots.push(cur); walk(cur);
+  });
+  roots.sort((x, y) => last(y) - last(x));
+  const fresh = roots.filter(s => now - last(s) < 86400), seen = new Set();
+  return rows(fresh, s => node(s, seen), "No session moved in 24 h.") + sub("lineage-older", "Older ("+(roots.length-fresh.length)+")", roots.filter(s => now - last(s) >= 86400).map(s => node(s, seen)).join(""));
+}
+
+async function load() {
+  try { const r = await fetch("data.json", {cache: "no-store"}); const d = await r.json(); if (d.asof) { D = d; STAGES = d.stages; } }
+  catch (e) { $("#errs").textContent = "Collector unreachable: " + e.message; }
+  if (!D) { try { const e = (await (await fetch("data.json", {cache:"no-store"})).json()).errors || {}; $("#errs").textContent = Object.entries(e).map(([k,v]) => k+": "+v).join(" · "); } catch (_) {} return; }
+  // The page re-reads every 60 s; the collector reads Omnigent every 60 s and GitHub every 5 min while the page is open.
+  const ghAge = Date.now()/1000 - (D.github_asof || 0);
+  $("#asof").textContent = "Live: sessions " + ago(D.asof) + " · GitHub stages " + ago(D.github_asof) + (ghAge > 600 ? " (refreshing…)" : " · updates itself");
+  $("#asof").classList.toggle("stale", ghAge > 600 || Date.now()/1000 - D.asof > 180);
+  $("#errs").textContent = Object.entries(D.errors || {}).map(([k, v]) => k + ": " + v).join(" · ");
+  const y = scrollY; render(); scrollTo(0, y);
+}
+load(); setInterval(load, 60000);
+</script></body></html>
